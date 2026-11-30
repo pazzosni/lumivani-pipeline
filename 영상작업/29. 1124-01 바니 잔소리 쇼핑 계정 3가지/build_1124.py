@@ -79,7 +79,7 @@ def font(p, s): return ImageFont.truetype(p, s)
 # ---------------- 장면 ----------------
 import make_demos as MD                       # 같은 폴더: 말풍선·태그·효과음·단어 팝 도구
 from wm_clean import clean as wm_clean
-P22 = os.path.join(UP, "22. 온라인 쇼핑 계정 지키는 3가지")
+P22 = os.path.join(UP, "22. 1112-01 온라인 쇼핑 계정 지키는 3가지")
 HOOK_CLIP = os.path.join(HERE, "Seedance_클립", "d4_꽁트훅_seedance_clean.mp4")
 HOOK_CY = 330                                 # 클립(1080x1920로 키운 것)에서 그림 칸으로 잘라 올 윗변
 HOOK_LEN = 5.0

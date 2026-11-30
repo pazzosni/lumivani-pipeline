@@ -10,7 +10,7 @@ sys.path.insert(0, UP); from wm_clean import clean
 EP = "1125-01"; W, H = 1080, 1920
 LINES = [("HOW TO STOP", (255, 255, 255)), ("ACCOUNT THIEVES", (255, 214, 0))]
 SAFE_TOP, TEXT_H = 240, 330
-im = clean(Image.open(os.path.join(UP, "22. 온라인 쇼핑 계정 지키는 3가지", "1112-01_s1c.jpg")).convert("RGB"))
+im = clean(Image.open(os.path.join(UP, "22. 1112-01 온라인 쇼핑 계정 지키는 3가지", "1112-01_s1c.jpg")).convert("RGB"))
 im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
 area_h = H - (SAFE_TOP + TEXT_H); Z = 1.15
 big = im.resize((int(im.width * Z), int(im.height * Z)), Image.LANCZOS); x0 = (big.width - W) // 2

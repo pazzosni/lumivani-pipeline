@@ -1,5 +1,5 @@
 import os, re
-S = "../23. 추수감사절 전 냉동고 정리 3가지"
+S = "../23. 1113-01 추수감사절 전 냉동고 정리 3가지"
 # ---------- make_motion ----------
 m = open(f"{S}/make_motion_1113.py", encoding="utf-8").read()
 m = m.replace('EP = "1113-01"', 'EP = "1116-01"').replace("BAND = (1158 / 1080)", "BAND = (1090 / 1080)")

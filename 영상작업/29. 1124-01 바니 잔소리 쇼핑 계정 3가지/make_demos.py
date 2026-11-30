@@ -19,7 +19,7 @@ W, H, FPS, SR = 1080, 1920, 24, 24000
 FXB = os.path.join(UP, "fonts", "Inter-ExtraBold.otf"); FB = os.path.join(UP, "fonts", "Inter-Bold.otf")
 YELLOW, TEAL, RED, GREEN = (255, 214, 0), (64, 205, 190), (232, 52, 52), (46, 190, 100)
 F = lambda p, s: ImageFont.truetype(p, int(s))
-P22 = os.path.join(UP, "22. 온라인 쇼핑 계정 지키는 3가지"); P28 = os.path.join(UP, "28. 가짜 블랙프라이데이 할인 구별하는 3가지")
+P22 = os.path.join(UP, "22. 1112-01 온라인 쇼핑 계정 지키는 3가지"); P28 = os.path.join(UP, "28. 1120-01 가짜 블랙프라이데이 할인 구별하는 3가지")
 
 def ease(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
 def pop(u): u = max(0.0, min(1.0, u)); return 1 - math.exp(-7 * u) * math.cos(10 * u)

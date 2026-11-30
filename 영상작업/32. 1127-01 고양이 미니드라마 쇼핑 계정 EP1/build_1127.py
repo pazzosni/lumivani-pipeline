@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UP = os.path.dirname(HERE)
-P29 = os.path.join(UP, "29. 바니 잔소리 쇼핑 계정 3가지")
+P29 = os.path.join(UP, "29. 1124-01 바니 잔소리 쇼핑 계정 3가지")
 sys.path.insert(0, P29); sys.path.insert(0, UP)
 import make_demos as M
 from make_demos import W, H, SR, FPS, YELLOW, RED, GREEN, TEAL, ease, pop, cam, kinetic, bubble, tag, flash, sfx

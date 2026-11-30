@@ -19,7 +19,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UP = os.path.dirname(HERE)
-P29 = os.path.join(UP, "29. 바니 잔소리 쇼핑 계정 3가지")
+P29 = os.path.join(UP, "29. 1124-01 바니 잔소리 쇼핑 계정 3가지")
 sys.path.insert(0, P29); sys.path.insert(0, UP)
 import build_1124 as B                                   # 화면 배치·자막·바니 립싱크·배지·요약 그대로 씀
 import make_demos as MD

@@ -4,7 +4,7 @@ import os, subprocess, wave, math, shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
-BG = os.path.join(HERE, "..", "23. 추수감사절 전 냉동고 정리 3가지", "1113-01_s3c.jpg")
+BG = os.path.join(HERE, "..", "23. 1113-01 추수감사절 전 냉동고 정리 3가지", "1113-01_s3c.jpg")
 FONT = os.path.join(HERE, "..", "fonts", "Inter-ExtraBold.otf")
 W, H, FPS = 1080, 1920, 24
 DUR = 3.2

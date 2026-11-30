@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 EPD = os.getcwd()                                           # 편 폴더(여기서 실행)
 UP = os.path.dirname(os.path.abspath(__file__))             # 영상작업
-P29 = os.path.join(UP, "29. 바니 잔소리 쇼핑 계정 3가지")
+P29 = os.path.join(UP, "29. 1124-01 바니 잔소리 쇼핑 계정 3가지")
 sys.path.insert(0, P29); sys.path.insert(0, UP); sys.path.insert(0, EPD)
 import make_demos as M
 from make_demos import W, H, SR, FPS, YELLOW, RED, GREEN, TEAL, ease, pop, cam, bubble, tag, flash, sfx

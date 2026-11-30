@@ -6,13 +6,13 @@
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); UP = os.path.dirname(HERE)
-sys.path.insert(0, UP); sys.path.insert(0, os.path.join(UP, "29. 바니 잔소리 쇼핑 계정 3가지"))
+sys.path.insert(0, UP); sys.path.insert(0, os.path.join(UP, "29. 1124-01 바니 잔소리 쇼핑 계정 3가지"))
 from wm_clean import clean
 import make_demos as MD
 EP = "1126-01"; W, H = 1080, 1920
 LINES = [("WHICH CAT", (255, 255, 255)), ("GETS HACKED?", (255, 214, 0))]
 SAFE_TOP, TEXT_H = 240, 330
-P22 = os.path.join(UP, "22. 온라인 쇼핑 계정 지키는 3가지")
+P22 = os.path.join(UP, "22. 1112-01 온라인 쇼핑 계정 지키는 3가지")
 area_h = H - (SAFE_TOP + TEXT_H); PW = 537
 def pane(n, cx=0.56, cy=0.52, z=1.0):
     im = clean(Image.open(os.path.join(P22, f"1112-01_{n}.jpg")).convert("RGB")); im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)

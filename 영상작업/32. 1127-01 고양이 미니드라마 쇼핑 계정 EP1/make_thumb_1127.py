@@ -6,7 +6,7 @@
 import os, sys, subprocess
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); UP = os.path.dirname(HERE)
-P29 = os.path.join(UP, "29. 바니 잔소리 쇼핑 계정 3가지"); sys.path.insert(0, P29); sys.path.insert(0, UP)
+P29 = os.path.join(UP, "29. 1124-01 바니 잔소리 쇼핑 계정 3가지"); sys.path.insert(0, P29); sys.path.insert(0, UP)
 import make_demos as MD
 EP = "1127-01"; W, H = 1080, 1920
 LINES = [("BLACK FRIDAY", (255, 255, 255)), ("HE TOOK THE BAIT", (255, 214, 0))]
