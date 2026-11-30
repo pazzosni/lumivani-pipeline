@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 아이콘 연출 (1201-01 미니 드라마 EP.3 가짜 기부) — 이전 편 연출 재사용 없음
+# 아이콘 연출 (1202-01 미니 드라마 EP.3 가짜 기부) — 이전 편 연출 재사용 없음
 #  search    : 흐림 없음. 검색창에 "Happy Paws Rescue + scam"이 한 글자씩 → 결과 줄 3개가 내려오며 빨간 경고 표시 → "CHECK FIRST"
 #  lookalike : 배경 중간 흐림. 이름표 2장 "HAPPY PAWS RESCUE" / "HAPPY PAW RESCUE" — 돋보기가 지나가며 빠진 글자 자리에 빨간 동그라미 → "SPOT THE FAKE"
 #  payment   : 배경 약하게 흐림. 결제 방법 5줄이 차례로 — 신용카드·수표는 초록 체크, 기프트카드·송금·코인은 빨간 X → "CARD OR CHECK"
