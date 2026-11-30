@@ -50,12 +50,12 @@ prune_cloud() {
 cd "$ROOT" || exit 1
 case "$MODE" in
   start)
-    echo "[1/2] code: GitHub -> here"; git pull || { echo "[ERROR] git pull failed"; exit 1; }
+    echo "[1/2] code: GitHub -> here"; git pull || { echo "[ERROR] git pull failed - show this screen to Claude"; exit 1; }
     echo "[2/2] media: Google Drive -> here (newer files only)"; copy_newer "$CLOUD" "$LOCAL"
     echo "[DONE] ready to work" ;;
   end)
     echo "[1/3] code: here -> GitHub"
-    git add -A && { git diff --cached --quiet || git commit -q -m "$MSG"; } && git push || { echo "[ERROR] git push failed"; exit 1; }
+    git add -A && { git diff --cached --quiet || git commit -q -m "$MSG"; } && git pull --no-rebase --no-edit -q && git push || { echo "[ERROR] git push failed - show this screen to Claude"; exit 1; }
     echo "[2/3] media: here -> Google Drive (newest $KEEP episodes, newer files only)"; copy_newer "$LOCAL" "$CLOUD"
     echo "[3/3] Google Drive cleanup (older episodes stay on this computer)"; prune_cloud
     echo "[DONE] wait until the Google Drive icon says upload finished before shutting down" ;;
