@@ -6,6 +6,7 @@
 !.gitignore
 !.gitattributes
 !README.md
+!*.sh
 **/delete/
 **/_work/
 **/preview/
