@@ -1,0 +1,13 @@
+# Public portfolio repo: code only (whitelist)
+*
+!*/
+!*.py
+!*.bat
+!.gitignore
+!.gitattributes
+!README.md
+**/delete/
+**/_work/
+**/preview/
+**/__pycache__/
+.env
