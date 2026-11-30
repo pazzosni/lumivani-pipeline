@@ -3,7 +3,7 @@
 import os
 UP = os.path.dirname(os.path.abspath(__file__))
 EPS = [
- dict(code="1202-01", folder="35. 1202-01 미니드라마 EP3 가짜기부", ep=3, date="2026-12-02(수)",
+ dict(code="1201-01", folder="34. 1201-01 미니드라마 EP3 가짜기부", ep=3, date="2026-12-01(화, 미국 기빙 튜즈데이)",
   title="I Donated to a Fake Charity on Giving Tuesday... (EP.3) #Shorts", hook="A sad kitten post. A donation box. And the coins went... where?",
   tips=[("Search the charity's name plus \"scam\" or \"review\"", "Check what charity rating groups like BBB Wise Giving Alliance or CharityWatch say."),
         ("Check the exact name and link", "Scammers pick names that look like real charities."),

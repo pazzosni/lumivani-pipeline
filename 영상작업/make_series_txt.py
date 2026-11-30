@@ -14,7 +14,7 @@ TAIL = " No text anywhere, no letters, no numbers, no logos. Keep the lower-left
 COMMON = "흰 발 4개 / 청록 목도리 / 호박색 눈 / 꼬리 1개 / 사람 손 없음 / 깨진 글자·브랜드 로고 없음 / 루미와 핵심 물건이 가운데 띠 안"
 
 EPS = [
- dict(ep=2, code="1201-01", folder="34. 1201-01 미니드라마 EP2 인증코드", date="12/1(화)",
+ dict(ep=2, code="1130-01", folder="33. 1130-01 미니드라마 EP2 인증코드", date="11/30(월, 사이버먼데이)",
   imgs=[
    ("h1", "new", "Seedance 훅 첫 장면 — 저녁 거실 소파, 루미가 휴대전화를 들고 코드를 읽어 주려는 순간. 화면에 말풍선 아이콘과 빛나는 점 6개",
     "A cozy living room in the evening. The cat sits on a beige sofa, holding a large smartphone with both paws close to its face, about to read it, curious face. "
@@ -46,7 +46,7 @@ EPS = [
    "The six glowing blue dots lift off the screen one by one and float toward the smoke paw. At the last moment the cat pulls the phone back to its chest with a shocked face. "
    "Slow push-in camera toward the phone. Keep the cat's look exactly the same. No text, no numbers, no extra objects appear."),
    ko="휴대전화 화면이 빛나며 부풀고, 연기 발이 손바닥을 위로 내밀며 나옴 → 빛나는 점 6개가 하나씩 떠올라 연기 발 쪽으로 → 마지막에 루미가 휴대전화를 가슴으로 확 끌어당김. 카메라는 천천히 다가감")),
- dict(ep=3, code="1202-01", folder="35. 1202-01 미니드라마 EP3 가짜기부", date="12/2(수)",
+ dict(ep=3, code="1201-01", folder="34. 1201-01 미니드라마 EP3 가짜기부", date="12/1(화, 기빙 튜즈데이)",
   imgs=[
    ("h1", "new", "Seedance 훅 첫 장면 — 현관 앞 루미가 빨간 하트가 그려진 종이 기부 상자 위로 금화 하나를 들고 있음",
     "A cozy front porch in winter evening light. A cardboard donation box with a simple red heart drawn on it stands on a small wooden stool. "
