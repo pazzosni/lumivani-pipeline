@@ -31,5 +31,5 @@ BEATS = [
     dict(key="n7", step=S3, shots=[("1201-01_s3", 1.45, 1.55, 0.60, 0.52, 0.0)]),
 ]
 CLIFF = dict(img="1201-01_c1", cx=0.55, cy=0.47, bubble="A scarf just like mine!", bubble_until=1.0, line1="c1", lead1=1.0, line2="c2",
-             alert="90% OFF!", alert_col=RED, end1="TO BE CONTINUED...", end2="EP.4 TOMORROW")
+             alert="90% OFF!", alert_col=RED, end1="TO BE CONTINUED...", end2="EP.4 COMING SOON")
 THUMB = dict(img="1201-01_h1", clip_t=None, z=1.25, cx=0.5, cy=0.5, lines=["I DONATED TO", "A FAKE CHARITY"])

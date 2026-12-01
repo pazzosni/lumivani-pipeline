@@ -16,7 +16,7 @@ LINES = {
     "c1": "Then the shop sent a message...",
     "c2": "*Pay with gift cards?*",
 }
-HOOK = dict(len=5.0, lines=[("h0", 3.4)],
+HOOK = dict(len=4.0, lines=[("h0", 2.6)],
             bubbles=[(0.1, 1.4, "A scarf like mine? 90% off!")],
             sounds=[(0.15, "pop", 0.8), (0.9, "air", 1.0), (2.6, "yank", 1.0)])
 CARD = None

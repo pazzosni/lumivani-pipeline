@@ -9,7 +9,7 @@ EPS = [
         ("Check the exact name and link", "Scammers pick names that look like real charities."),
         ("Give by credit card or check", "If they only take gift cards, wire transfers, payment apps or crypto, it's likely a scam.")],
   short=["Search the name + \"scam\" or \"review\" before you give", "Check the exact name — fakes copy real charities", "Give by credit card or check — gift cards or wire only = scam"],
-  src="FTC Consumer Alert (\"Donate to charities (not scammers) on Giving Tuesday\")", src_s="FTC", next="EP.4 tomorrow", tags="#givingtuesday #charityscam #scamalert #donate", pin="Where do YOU check a charity before giving? 👀 EP.4 tomorrow."),
+  src="FTC Consumer Alert (\"Donate to charities (not scammers) on Giving Tuesday\")", src_s="FTC", next="EP.4 coming soon", tags="#givingtuesday #charityscam #scamalert #donate", pin="Where do YOU check a charity before giving? 👀 EP.4 coming soon."),
  dict(code="1203-01", folder="36. 1203-01 미니드라마 EP4 가짜쇼핑몰", ep=4, date="2026-12-03(목)",
   title="90% Off Scarf? It Was a Fake Shop... (EP.4) #Shorts", hook="An ad for a scarf just like his. 90% off. The shop looked real.",
   tips=[("Search the shop's name and web address", "Add \"review,\" \"complaint\" or \"scam\" and read what others say."),
