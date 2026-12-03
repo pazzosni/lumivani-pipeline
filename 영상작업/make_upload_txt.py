@@ -18,7 +18,7 @@ EPS = [
   short=["Search the shop name + web address + \"review\" or \"scam\"", "Huge brand discounts in ads = red flag", "Pay with a credit card so you can dispute the charge"],
   src="FTC Consumer Alerts (\"How to avoid an online shopping scam this holiday season\", \"Are ads on social media vetted or checked for scams?\")", src_s="FTC", next="EP.5 tomorrow", tags="#onlineshopping #fakeshop #scamalert #cyberweek", pin="Ever seen a deal that was too good to be true? 👀 EP.5 tomorrow."),
  dict(code="1204-01", folder="37. 1204-01 미니드라마 EP5 기프트카드", ep=5, date="2026-12-04(금)",
-  title="\"Pay With Gift Cards\" — It's Always a Scam (EP.5) #Shorts", hook="\"Your card was declined. Buy gift cards and send us the numbers.\"",
+  title="\"Pay With Gift Cards\" — It's Always a Scam (EP.5) #Shorts", hook="\"Pay with gift cards,\" said the caller. One card went in... then the phone slurped up every last one.",
   tips=[("Gift cards are for gifts, not payments", "Anyone who demands payment by gift card is a scammer."),
         ("\"Stay on the line\"? Hang up", "Scammers keep you on the phone so you can't ask anyone. Hang up and talk to someone you trust."),
         ("Already paid? Call the card company right away", "Keep the gift card and the receipt, and report it at ReportFraud.ftc.gov.")],
