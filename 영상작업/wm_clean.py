@@ -8,7 +8,7 @@
 import numpy as np, cv2, math, os
 from PIL import Image
 
-MARKS = [(113.5, 26.0, False), (194.5, 51.0, True)]       # (끝에서 중심까지, 반지름, 있을 때만)
+MARKS = [(113.5, 26.0, False), (194.5, 51.0, True), (254.5, 60.0, True)]   # (끝에서 중심까지, 반지름, 있을 때만) — 254.5는 2026-12-03 Flow 2K 다운로드에서 새로 확인된 위치
 
 def _star(h, w, cx, cy, r):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)

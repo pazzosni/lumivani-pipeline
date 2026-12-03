@@ -11,7 +11,7 @@ EPS = [
   short=["Search the name + \"scam\" or \"review\" before you give", "Check the exact name — fakes copy real charities", "Give by credit card or check — gift cards or wire only = scam"],
   src="FTC Consumer Alert (\"Donate to charities (not scammers) on Giving Tuesday\")", src_s="FTC", next="EP.4 coming soon", tags="#givingtuesday #charityscam #scamalert #donate", pin="Where do YOU check a charity before giving? 👀 EP.4 coming soon."),
  dict(code="1203-01", folder="36. 1203-01 미니드라마 EP4 가짜쇼핑몰", ep=4, date="2026-12-03(목)",
-  title="90% Off Scarf? It Was a Fake Shop... (EP.4) #Shorts", hook="An ad for a scarf just like his. 90% off. The shop looked real.",
+  title="90% Off Scarf? It Was a Fake Shop... (EP.4) #Shorts", hook="A bright red scarf, 90% off, right out of the screen. The shop looked real.",
   tips=[("Search the shop's name and web address", "Add \"review,\" \"complaint\" or \"scam\" and read what others say."),
         ("A big brand at a tiny price? Be suspicious", "Ads in your feed aren't always checked by the platform."),
         ("Pay with a credit card", "If the item never comes or isn't what you ordered, you can dispute the charge.")],
@@ -54,9 +54,9 @@ def make(e):
                f"설정: 시청자층 '아동용 아님' / '변경되거나 합성된 콘텐츠' 예 / 썸네일은 스튜디오(PC)에서 {e['code']}_thumb.jpg 올리기")
     L += block("인스타그램 릴스", ["▼ 여기부터 복사"] + ig + ["▲ 여기까지 복사", "", "[고정 댓글]", "▼ 여기부터 복사", e["pin"], "▲ 여기까지 복사"],
                f"설정: 커버 수정 → {e['code']}_thumb.jpg / 'AI 라벨' 켬 / 격자 미리보기에서 글자 잘림 확인")
-    L += block("페이스북 릴스", ["▼ 여기부터 복사"] + fb + ["▲ 여기까지 복사"], "설정: LUMIVANI 페이지로 게시 / '리믹스 및 오리지널 오디오 사용' 끔 / AI 표시 켬")
-    L += block("틱톡 (@lumivani.global)", ["▼ 여기부터 복사"] + tt + ["▲ 여기까지 복사"], "설정: 공개 범위 '모두' / 자동 콘텐츠 검사 켬 / 'AI 생성 콘텐츠' 켬 / 앱에서 음악 얹지 않음")
-    L += block("공통", [f"- 4개 플랫폼 같은 날 업로드, 썸네일: 유튜브·인스타는 {e['code']}_thumb.jpg", "- 업로드 뒤 주소를 Claude에 전달 → 제작관리표 + 카페 보고글(작성자 코멘트 포함)",
+    L += block("페이스북 릴스", ["▼ 여기부터 복사"] + fb + ["▲ 여기까지 복사"], f"설정: LUMIVANI 페이지로 게시 / 썸네일(커버) → {e['code']}_thumb.jpg / '리믹스 및 오리지널 오디오 사용' 끔 / AI 표시 켬")
+    L += block("틱톡 (@lumivani.global)", ["▼ 여기부터 복사"] + tt + ["▲ 여기까지 복사"], f"설정: 공개 범위 '모두' / 자동 콘텐츠 검사 켬 / 'AI 생성 콘텐츠' 켬 / 앱에서 음악 얹지 않음 / 커버 수정 → 커버 업로드 → {e['code']}_thumb.jpg (3:4로 잘리니 글자가 다 들어가게 맞추기)")
+    L += block("공통", [f"- 4개 플랫폼 같은 날 업로드, 썸네일: 4개 플랫폼 모두 {e['code']}_thumb.jpg", "- 업로드 뒤 주소를 Claude에 전달 → 제작관리표 + 카페 보고글(작성자 코멘트 포함)",
                        "- 시리즈 비교: 앞 편과 나란히 48시간 조회수 / 본 비율 / 공유 / 팔로우 증가 확인"])
     p = os.path.join(UP, e["folder"], "final", f"{e['code']}_업로드정보.txt")
     with open(p, "w", encoding="utf-8-sig", newline="\r\n") as f: f.write("\n".join(L))
