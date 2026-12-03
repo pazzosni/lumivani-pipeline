@@ -182,16 +182,36 @@ def tint(fr, col, a):
     return Image.blend(fr.convert("RGB"), Image.new("RGB", (W, H), col), min(1, a)).convert("RGBA")
 def shot(b, t):
     """beat 하나: shots=[(그림, z0, z1, cx, cy, 시작비율)] — 시작비율에서 컷/확대 점프"""
-    a, e_ = b["start"], b["end"]; u_all = (t - a) / max(0.1, e_ - a)
+    a, e_ = b["start"], b["end"]
+    xf_first = XF() > 0 and EV.get("beats") and b is EV["beats"][0]
+    if xf_first: a = min(a, EV["HOOK_END"] - XF())             # 훅 영상이 끝나기 전부터 첫 그림이 천천히 움직이며 나타남
+    u_all = (t - a) / max(0.1, e_ - a)
     shs = b["shots"]; i = max(j for j, s in enumerate(shs) if s[5] <= u_all or j == 0)
     n, z0, z1, cx, cy, r0 = shs[i]; r1 = shs[i + 1][5] if i + 1 < len(shs) else 1.0
     s0 = a + r0 * (e_ - a); s1 = a + r1 * (e_ - a); u = (t - s0) / max(0.1, s1 - s0)
-    z = BASE_Z * (z0 + (z1 - z0) * ease(u)) * (1 + 0.06 * max(0, 1 - (t - s0) / 0.1))
+    kick = 0 if (xf_first and i == 0) else 0.06 * max(0, 1 - (t - s0) / 0.1)
+    z = BASE_Z * (z0 + (z1 - z0) * ease(u)) * (1 + kick)
     return cam(img(n), z, cx, cy).convert("RGBA")
+
+def XF():
+    """훅 영상 → 첫 그림 겹침 전환 길이(초). ep.py에 HOOK_XF로 바꿀 수 있음(0이면 예전처럼 멈춘 뒤 컷). CARD가 있으면 쓰지 않음 (2026-12-03 사용자 지시)"""
+    if getattr(C, "CARD", None): return 0.0
+    return float(getattr(C, "HOOK_XF", 0.7))
 
 def draw(t):
     e = EV
-    if t < e["HOOK_END"] or (t < e["after_hook"] and not e["beats"]):
+    xf = XF() if e.get("beats") else 0.0; xa = e["HOOK_END"] - xf
+    if xf > 0 and xa <= t < e["beats"][0]["start"]:
+        # 영상이 아직 움직이는 동안 서서히 흐려지고, 첫 그림이 서서히 나타남(겹침 전환). 영상이 끝난 뒤에는 첫 그림만
+        im = shot(e["beats"][0], t)
+        if t < e["HOOK_END"]:
+            cf = clip_frame(min(t, e["HOOK_END"] - 0.05))
+            for (a, b_, txt) in C.HOOK.get("bubbles", []):
+                if a <= t < b_: bubble(cf, txt, t - a, x=60, y=230)
+            fr = Image.blend(cf.convert("RGB"), im.convert("RGB"), ease((t - xa) / xf)).convert("RGBA")
+        else:
+            fr = im
+    elif t < e["HOOK_END"] or (t < e["after_hook"] and not e["beats"]):
         fr = clip_frame(min(t, e["HOOK_END"] - 0.05))
         for (a, b_, txt) in C.HOOK.get("bubbles", []):
             if a <= t < b_: bubble(fr, txt, t - a, x=60, y=230)
@@ -348,7 +368,9 @@ def main():
     sp = np.concatenate([N[k] for k in T]); pk = np.max(np.abs(track)); track *= 0.89 / pk; sp = sp * (0.89 / pk)
     fx = [(t0, SND[k](), g) for t0, k, g in C.HOOK.get("sounds", [])]
     if getattr(C, "CARD", None): fx.append((e["CARD0"] + 0.05, soft_air(0.85, 0.07, 300, 600), 1.0))
-    fx += [(c - 0.08, soft_air(0.28, 0.10, 700, 300), 1.0) for c in cuts() if c > e["after_hook"] - 0.2]
+    b0s = round(e["beats"][0]["start"], 3) if e.get("beats") else None
+    fx += [(c - 0.08, soft_air(0.28, 0.10, 700, 300), 1.0) for c in cuts() if c > e["after_hook"] - 0.2 and not (XF() > 0 and c == b0s)]
+    if XF() > 0 and b0s is not None: fx.append((e["HOOK_END"] - XF(), soft_air(XF() + 0.2, 0.08, 500, 300), 0.8))   # 겹침 전환은 컷 바람 소리 대신 길고 부드러운 소리
     seen = set()
     for b in e["beats"]:
         if b.get("step") and b["step"] not in seen: seen.add(b["step"]); fx.append((b["start"] + 0.05, chime(0.1), 1.0))
