@@ -108,10 +108,36 @@ def _nlines(text, size):
         else: cw += (sp if cw else 0) + ww
     return n
 _CAPS = {}
+def _lines_at(text, size, brk=None):
+    """그 크기에서 줄 나누기. brk가 있으면 그 단어 뒤에서 한 번 줄바꿈(둘 다 폭 안에 들어갈 때만)"""
+    f = ImageFont.truetype(M.FXB, size); sp = f.getlength(" ") * SP_K; ws = M.parse(text)
+    wid = lambda ln: sum(f.getlength(w) for w, _ in ln) + sp * (len(ln) - 1)
+    if brk is not None:
+        a_, b_ = ws[:brk], ws[brk:]
+        return [a_, b_] if a_ and b_ and wid(a_) <= CAP_MAXW and wid(b_) <= CAP_MAXW else None
+    lines, cur, cw = [], [], 0
+    for w, k in ws:
+        ww = f.getlength(w)
+        if cur and cw + sp + ww > CAP_MAXW: lines.append(cur); cur, cw = [], 0
+        cur.append((w, k)); cw += (sp if len(cur) > 1 else 0) + ww
+    if cur: lines.append(cur)
+    return lines
 def _fit(text):
+    """자막 배치: [(조각 글자, 크기, 비율, 줄 목록)] — 2026-12-04: 한 화면에 2줄로 다 보여 주는 것을 우선.
+    ① 92→76 그대로 2줄 ② 92→64에서 문장부호(. ? ! ,) 뒤 줄바꿈으로 2줄(문장 단위로 끊는 게 더 읽기 쉬움) ③ 76→68 아무 데서나 2줄 ④ 그래도 안 되면 두 조각(예전 방식)"""
     if text in _CAPS: return _CAPS[text]
+    ws = M.parse(text)
     for size in range(92, 75, -2):
-        if _nlines(text, size) <= 2: _CAPS[text] = [(text, size, 1.0)]; return _CAPS[text]
+        ln = _lines_at(text, size)
+        if len(ln) <= 2: _CAPS[text] = [(text, size, 1.0, ln)]; return _CAPS[text]
+    punct = [i + 1 for i, (w, _) in enumerate(ws[:-1]) if w[-1] in ".?!,"]
+    for size in range(92, 63, -2):
+        for i in sorted(punct, key=lambda i: abs(len(ws) / 2 - i)):
+            ln = _lines_at(text, size, brk=i)
+            if ln: _CAPS[text] = [(text, size, 1.0, ln)]; return _CAPS[text]
+    for size in range(76, 67, -2):
+        ln = _lines_at(text, size)
+        if len(ln) <= 2: _CAPS[text] = [(text, size, 1.0, ln)]; return _CAPS[text]
     w = text.split(" "); best = None
     for k in range(1, len(w)):
         a, b = " ".join(w[:k]), " ".join(w[k:])
@@ -120,34 +146,48 @@ def _fit(text):
             sc = abs(len(a) - len(b))
             if best is None or sc < best[0]: best = (sc, a, b)
     a, b = best[1], best[2]; r = len(a.split(" ")) / len(w)
-    _CAPS[text] = [(a, 84, r), (b, 84, 1 - r)]; return _CAPS[text]
-def kin2(frame, text, t, dd, y, size):
+    _CAPS[text] = [(a, 84, r, _lines_at(a, 84)), (b, 84, 1 - r, _lines_at(b, 84))]; return _CAPS[text]
+
+# ---------------- 단어 등장 시각(나레이션 싱크, 2026-12-04) ----------------
+_WT = None
+def word_starts(key, nwords):
+    """_build/word_times.json(word_times.py가 나레이션에서 뽑은 단어별 시작 시각) → 그 대사의 단어 시작 시각 목록. 없거나 단어 수가 다르면 None(예전처럼 고르게)"""
+    global _WT
+    if _WT is None:
+        p = os.path.join(WORK, "word_times.json")
+        try: _WT = json.load(open(p, encoding="utf-8"))
+        except Exception: _WT = {}
+    e = _WT.get(key)
+    if not e or len(e["words"]) != nwords: return None
+    return [max(0.0, float(w[1]) - 0.03) for w in e["words"]]   # 발음보다 0.03초 먼저 튀기 시작(팝 0.16초가 소리와 같이 커지게)
+
+def kin2(frame, text, t, dd, y, size, lines=None, starts=None):
     if t < 0: return
     words = M.parse(text); f = ImageFont.truetype(M.FXB, size); sp = f.getlength(" ") * SP_K
-    lines, cur, cw = [], [], 0
-    for w, k in words:
-        ww = f.getlength(w)
-        if cur and cw + sp + ww > CAP_MAXW: lines.append(cur); cur, cw = [], 0
-        cur.append((w, k)); cw += (sp if len(cur) > 1 else 0) + ww
-    if cur: lines.append(cur)
+    if lines is None: lines = _lines_at(text, size)
     n = len(words); step = max(0.06, min(0.32, dd * 0.8 / max(1, n)))
     lh = int(size * LH_K); top = y - lh * len(lines) / 2; idx = 0; d = ImageDraw.Draw(frame)
     for li, ln in enumerate(lines):
         tw = sum(f.getlength(w) for w, _ in ln) + sp * (len(ln) - 1); x = (W - tw) / 2
         for w, k in ln:
-            u = (t - idx * step) / 0.16; idx += 1
+            t_on = starts[idx] if starts else idx * step
+            u = (t - t_on) / 0.16; idx += 1
             if u < 0: x += f.getlength(w) + sp; continue
             sc = 0.55 + 0.45 * pop(u); fs = ImageFont.truetype(M.FXB, int(size * sc))
             wx = x + (f.getlength(w) - fs.getlength(w)) / 2; wy = top + li * lh + (size - size * sc) / 2
             d.text((wx, wy), w, font=fs, fill=(YELLOW if k else (255, 255, 255)), stroke_width=max(3, int(7 * sc)), stroke_fill=(0, 0, 0))
             x += f.getlength(w) + sp
-def caption(fr, text, t, dd):
+def caption(fr, text, t, dd, key=None):
     parts = _fit(text); t0 = 0.0
-    for i, (txt, size, r) in enumerate(parts):
-        d_ = dd * r
-        if t < t0 + d_ or i == len(parts) - 1:
-            n = _nlines(txt, size); lh = int(size * LH_K); kin2(fr, txt, t - t0, d_, CAP_TOP + lh * n / 2, size); return
-        t0 += d_
+    st_all = word_starts(key, len(M.parse(text))) if key else None; wi = 0
+    for i, (txt, size, r, ln) in enumerate(parts):
+        nw = len(M.parse(txt)); st = st_all[wi:wi + nw] if st_all else None
+        if st: d_ = (st_all[wi + nw] - st[0]) if wi + nw < len(st_all) else dd - st[0]; p0 = st[0]
+        else: d_ = dd * r; p0 = t0
+        if t < p0 + d_ or i == len(parts) - 1:
+            n = len(ln); lh = int(size * LH_K)
+            kin2(fr, txt, t - p0, d_, CAP_TOP + lh * n / 2, size, lines=ln, starts=[x - p0 for x in st] if st else None); return
+        t0 += d_; wi += nw
 _GRAD = None
 def cap_shade(fr):
     global _GRAD
@@ -256,9 +296,9 @@ def draw(t):
     for key, t0, t_end in cap_windows():
         if t0 <= t < t_end:
             al = 1 - ease((t - (t_end - CAP_FADE)) / CAP_FADE)
-            if al >= 0.999: caption(fr, C.LINES[key], t - t0, dur(key))
+            if al >= 0.999: caption(fr, C.LINES[key], t - t0, dur(key), key)
             else:
-                lay = Image.new("RGBA", fr.size, (0, 0, 0, 0)); caption(lay, C.LINES[key], t - t0, dur(key))
+                lay = Image.new("RGBA", fr.size, (0, 0, 0, 0)); caption(lay, C.LINES[key], t - t0, dur(key), key)
                 lay.putalpha(lay.getchannel("A").point(lambda v: int(v * max(0.0, al)))); fr.alpha_composite(lay)
     return fr.convert("RGB")
 
