@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""wm_clean.py — Flow 그림 오른쪽 아래 반짝이(✦) 표시 지우기 (2026-11-24)
+"""wm_clean.py — Flow 그림 오른쪽 아래 반짝이(✦)·'AI' 알약 표시 지우기 (2026-11-24, AI 알약 2026-12-07 추가)
   작은 표시: 오른쪽·아래 끝에서 (113.5, 113.5)px 중심, 지름 48px — 모든 그림
   큰 표시  : (194.5, 194.5)px 중심, 지름 96px — 수정 편집을 거친 그림에만(있을 때만 지움)
   기준 그림 크기 1536x2752. 다른 크기면 가로 비율로 맞춤. 별 모양 마스크를 만들어 주변 배경으로 메움(cv2.inpaint)
@@ -28,8 +28,23 @@ def clean(pil):
             sb = star[y0:int(cy + rr * 1.8), x0:int(cx + rr * 1.8)].astype(bool)
             if (box - bg)[sb].mean() < 6: continue
         mask |= cv2.dilate(star, np.ones((int(7 * s) | 1, int(7 * s) | 1), np.uint8))
+    # 2026-12-07: Flow 새 표시 — 오른쪽 아래 'AI' 글자 알약(둥근 사각형). 1536x2752 기준 x 1456~1503, y 2685~2719 → 끝에서 중심 (56.5, 50), 반폭 24·반높이 17.5
+    pm = _pill(h, w, w - 56.5 * s, h - 50.0 * s, 24.0 * s, 17.5 * s)
+    x0, y0, x1, y1 = int(w - 100 * s), int(h - 95 * s), w, h
+    inside = g[y0:y1, x0:x1][pm[y0:y1, x0:x1].astype(bool)]
+    ring = cv2.dilate(pm, np.ones((int(15 * s) | 1, int(15 * s) | 1), np.uint8)) - cv2.dilate(pm, np.ones((int(7 * s) | 1, int(7 * s) | 1), np.uint8))
+    around = g[y0:y1, x0:x1][ring[y0:y1, x0:x1].astype(bool)]
+    if inside.size and around.size and abs(inside.mean() - around.mean()) > 8:   # 표시가 실제로 있을 때만
+        mask |= cv2.dilate(pm, np.ones((int(9 * s) | 1, int(9 * s) | 1), np.uint8))
     if mask.any(): im = cv2.inpaint(im, mask * 255, int(9 * s), cv2.INPAINT_TELEA)
     return Image.fromarray(im)
+
+def _pill(h, w, cx, cy, hw, hh):
+    m = np.zeros((h, w), np.uint8); r = int(round(hh))
+    x0, x1, y0, y1 = int(round(cx - hw)), int(round(cx + hw)), int(round(cy - hh)), int(round(cy + hh))
+    cv2.rectangle(m, (x0 + r, y0), (x1 - r, y1), 1, -1)
+    cv2.circle(m, (x0 + r, int(round(cy))), r, 1, -1); cv2.circle(m, (x1 - r, int(round(cy))), r, 1, -1)
+    return m
 
 if __name__ == "__main__":
     import sys

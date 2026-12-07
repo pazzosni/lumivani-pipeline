@@ -337,6 +337,30 @@ def buzz_soft(amp=0.12):
     return (x * _win(n, 0.15) * amp).astype(np.float32)
 SND = dict(air=lambda: soft_air(1.0, 0.16), thump=lambda: soft_thump(0.2), chime=chime, buzz=buzz_soft,
            pop=lambda: glide(600, 1000, 0.12, 0.18), yank=lambda: glide(220, 760, 0.55, 0.14) + soft_air(0.55, 0.06, 400, 900))
+# 그림 훅용 강한 효과음(2026-12-07 뉴스편 훅 기준 — "확 와닿는" 훅): ep.py HOOK sounds에서 이름으로 씀. 모두 직접 합성
+def _zap(d=0.6, amp=0.22):
+    rng = np.random.default_rng(5); n = int(SR * d); t = np.arange(n) / SR
+    gate = (np.sin(2 * np.pi * 23 * t) > -0.2) * (np.sin(2 * np.pi * 7.5 * t + 1) > -0.6)
+    x = (rng.standard_normal(n) * 0.5 + np.sign(np.sin(2 * np.pi * 58 * t)) * 0.35) * gate
+    x = x * np.minimum(1, t / 0.01) * np.minimum(1, (d - t) / 0.05); return (x / (np.max(np.abs(x)) + 1e-9) * amp).astype(np.float32)
+def _alarm(d=0.5, amp=0.08):
+    n = int(SR * d); t = np.arange(n) / SR
+    return (np.sign(np.sin(2 * np.pi * 880 * t)) * (np.sin(2 * np.pi * 4 * t) > 0) * _win(n, 0.05) * amp).astype(np.float32)
+def _slam(amp=0.6):
+    rng = np.random.default_rng(9); n = int(SR * 0.9); t = np.arange(n) / SR
+    boom = np.sin(2 * np.pi * (70 * t - 20 * t ** 2)) * np.exp(-t * 5) * 0.7 + rng.standard_normal(n) * np.exp(-t * 40) * 0.35
+    ring = (np.sin(2 * np.pi * 523 * t) + 0.6 * np.sin(2 * np.pi * 1307 * t)) * np.exp(-t * 7) * 0.1
+    return ((boom + ring) * amp).astype(np.float32)
+def _whoosh(d=0.35, amp=0.14):
+    rng = np.random.default_rng(4); n = int(SR * d); t = np.arange(n) / SR
+    return (rng.standard_normal(n) * (t / d) ** 2 * amp).astype(np.float32)
+def _stamp(amp=0.45):
+    rng = np.random.default_rng(6); n = int(SR * 0.3); t = np.arange(n) / SR
+    return ((np.sin(2 * np.pi * (140 * t - 60 * t ** 2)) * np.exp(-t * 16) + rng.standard_normal(n) * np.exp(-t * 120) * 0.3) * amp).astype(np.float32)
+def _ding(amp=0.16):
+    n = int(SR * 0.45); t = np.arange(n) / SR
+    return ((np.sin(2 * np.pi * 1760 * t) * np.exp(-t * 9) + 0.5 * np.sin(2 * np.pi * 2640 * t) * np.exp(-t * 12)) * amp).astype(np.float32)
+SND.update(zap=_zap, alarm=_alarm, slam=_slam, whoosh=_whoosh, stamp=_stamp, ding=_ding)
 def edge(x, a=0.005, r=0.015):
     x = np.array(x, np.float32, copy=True); na, nr = min(len(x) // 2, int(SR * a)), min(len(x) // 2, int(SR * r))
     if na > 1: x[:na] *= (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, na))).astype(np.float32)
@@ -429,6 +453,8 @@ def main():
     if len(m) < n48: m = np.concatenate([m] * (n48 // len(m) + 1))
     lb = m[:n48]; gain = (ndb - C.BGM_BELOW_DB) - 20 * math.log10(np.sqrt(np.mean(lb ** 2)) + 1e-9)
     env = np.ones(n48, np.float32); fi_ = int(0.4 * 48000); env[:fi_] = np.linspace(0, 1, fi_)
+    bs = int(float(getattr(C, "BGM_START", 0)) * 48000)          # 그림 훅 동안 BGM 없이 효과음만(ep.py BGM_START초부터 들어옴, 2026-12-07)
+    if bs > 0: env[:bs] = 0; env[bs:bs + fi_] = np.linspace(0, 1, len(env[bs:bs + fi_]))
     f0 = int(e["BUZZ"] * 48000); f1 = int(e["FRZ"] * 48000); env[f0:f1] = np.linspace(1, 0.35, f1 - f0); env[f1:] = 0
     k_ = int(0.04 * 48000); env[f1 - k_:f1] *= np.linspace(1, 0, k_)
     nar = resample_poly(track, 2, 1).astype(np.float32); nar = np.pad(nar, (0, max(0, n48 - len(nar))))[:n48]
