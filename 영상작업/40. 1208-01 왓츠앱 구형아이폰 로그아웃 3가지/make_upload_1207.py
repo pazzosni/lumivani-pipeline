@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""1209-01 업로드정보 txt (플랫폼마다 본문 통째로 — 2026-11-13 사용자 규칙). 새 포맷 「Today's News. 3 Smart Tips.」 첫 편"""
+"""1208-01 업로드정보 txt (플랫폼마다 본문 통째로 — 2026-11-13 사용자 규칙). 새 포맷 「Today's News. 3 Smart Tips.」 첫 편"""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-e = dict(code="1209-01", date="2026-12-09(수)",
+e = dict(code="1208-01", date="2026-12-08(화)",
   title="WhatsApp Could Lock Out Old iPhones — Do These 3 Things #Shorts",
   hook="WhatsApp warns that older versions of iOS have a flaw that can let malware in just by visiting a bad website. It's not a WhatsApp bug — but in the coming weeks, iPhones on vulnerable iOS versions will need to update to keep using the app.",
   tips=[("Update iOS now", "Settings → General → Software Update → install the latest version."),

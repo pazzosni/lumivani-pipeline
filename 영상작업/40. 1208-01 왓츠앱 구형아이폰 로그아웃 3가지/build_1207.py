@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-build_1207.py — LUMIVANI 1209-01 「WhatsApp, 구형 iOS 아이폰 로그아웃 — 3가지」 조립 (뉴스 3팁 첫 편)
+build_1207.py — LUMIVANI 1208-01 「WhatsApp, 구형 iOS 아이폰 로그아웃 — 3가지」 조립 (뉴스 3팁 첫 편)
 포맷(오너 12/6): HOOK → NEWS → TIP 1·2·3 → CTA, 약 35초, 9:16
 훅(12/7 결정: Seedance 없이 그림 + 강한 연출):
   0.00 k1 빠른 확대 + '띵' → 0.25 화면 찢김·색 갈라짐·흔들림(지지직) → n1(빨간 벌레)
   0.90 강철 자물쇠가 위에서 떨어져 1.20 '쾅'(크게 흔들림·흰 번쩍임·먼지) → 1.30 빨간 도장 "LOCKED OUT?" → 1.60 n2로 넘어가며 천천히 확대
 뉴스 구간: 빨간 "TODAY'S NEWS" 알약 + 아래 출처 카드 / 팁: 노란 "TIP n" 알약 + 아이콘 팝업(icon_fx.py) / 끝: 요약 3줄 + 체크
-사용법 (편 폴더에서, Git Bash):  python build_1207.py   → final/1209-01_final.mp4
+사용법 (편 폴더에서, Git Bash):  python build_1207.py   → final/1208-01_final.mp4
   PREVIEW="0.5,1.25,5,12" python build_1207.py → preview 폴더에 그 시점 PNG만
 """
 import os, sys, glob, math, json, subprocess, time
@@ -19,7 +19,7 @@ for _s in (sys.stdout, sys.stderr):
     try: _s.reconfigure(errors="replace")
     except Exception: pass
 PREVIEW = os.environ.get("PREVIEW")
-EP = "1209-01"
+EP = "1208-01"
 FINAL_DIR = os.path.join(HERE, "final"); os.makedirs(FINAL_DIR, exist_ok=True)
 OUT = os.path.join(FINAL_DIR, f"{EP}_final.mp4")
 WORK = os.path.join(HERE, "_build"); os.makedirs(WORK, exist_ok=True)

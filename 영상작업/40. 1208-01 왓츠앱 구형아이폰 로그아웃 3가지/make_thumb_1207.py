@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-"""make_thumb_1207.py — 1209-01 썸네일(1080x1920)
+"""make_thumb_1207.py — 1208-01 썸네일(1080x1920)
 새 포맷(오너 12/6): 맨 위 라벨(SECURITY ALERT) + 큰 글자 2줄(한 줄만 노랑) + 장면 하나 + 아래 "DO THESE 3 THINGS!"
 글자·핵심 그림은 가운데 1080x1440 안(인스타 격자는 위아래 240씩 잘림)
-사용법(편 폴더):  python make_thumb_1207.py            → 1209-01_thumb.jpg
+사용법(편 폴더):  python make_thumb_1207.py            → 1208-01_thumb.jpg
                   python make_thumb_1207.py n1 0.45   → 다른 그림 / 세로 중심
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__)); UP = os.path.dirname(HERE)
-EP = "1209-01"
+EP = "1208-01"
 W, H = 1080, 1920
 LABEL = "SECURITY ALERT"
 LINES = [("WHATSAPP LOCKOUT?", (255, 255, 255)), ("OLD iPHONE = AT RISK", (255, 214, 0))]
