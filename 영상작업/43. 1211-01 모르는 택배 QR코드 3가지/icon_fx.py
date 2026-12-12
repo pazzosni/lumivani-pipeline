@@ -1,0 +1,289 @@
+# -*- coding: utf-8 -*-
+# 아이콘 연출 (1210-01 3종 + 1211-01 새 3종: qrscan·allow·credit) — 팁마다 다른 방식, 이전 편과 겹치지 않게 새로 그림
+#  callback : 빨간 수화기가 뚝 떨어져 나감 → 초록 수화기가 올라와 울림 + "THE NUMBER YOU KNOW"
+#  codeword : 암호 칸에 발자국이 하나씩 '톡톡' 찍힘 → 초록 테두리 + 체크 + "FAMILY CODE WORD"
+#  redflag  : 말풍선 "Keep it secret…" → 빨간 깃발이 '푹' 꽂혀 펄럭임 + "RED FLAG"
+import math, os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+HERE = os.path.dirname(os.path.abspath(__file__))
+XB = os.path.join(HERE, "..", "fonts", "Inter-ExtraBold.otf")
+GREEN, RED, YELLOW, TEAL, INK, FACE = (46, 190, 100), (232, 52, 52), (255, 214, 0), (64, 205, 190), (20, 24, 28), (248, 250, 252)
+SS = 2
+_c = {}
+def ease(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+def pop(u): u = max(0.0, min(1.0, u)); return 1 - math.exp(-7 * u) * math.cos(11 * u)
+def F(s): return ImageFont.truetype(XB, int(s))
+def alpha(im, a):
+    if a >= 1: return im
+    im = im.copy(); im.putalpha(im.getchannel("A").point(lambda v: int(v * max(0.0, a)))); return im
+def scale(im, k): return im.resize((max(2, round(im.width * k)), max(2, round(im.height * k))), Image.LANCZOS)
+def put(dst, im, cx, cy, a=1.0):
+    """가운데 좌표로 붙임(화면 밖은 잘라 냄)"""
+    if a <= 0.004: return
+    im = alpha(im, a); x, y = int(round(cx - im.width / 2)), int(round(cy - im.height / 2))
+    x0, y0 = max(0, -x), max(0, -y); x1, y1 = min(im.width, dst.width - x), min(im.height, dst.height - y)
+    if x1 > x0 and y1 > y0: dst.alpha_composite(im.crop((x0, y0, x1, y1)), (x + x0, y + y0))
+def ctext(d, cx, cy, t, f, fill):
+    b = d.textbbox((0, 0), t, font=f); d.text((cx - (b[0] + b[2]) / 2, cy - (b[1] + b[3]) / 2), t, font=f, fill=fill)
+def shadowed(im, r=14, a=130):
+    p = r * 3; o = Image.new("RGBA", (im.width + 2 * p, im.height + 2 * p), (0, 0, 0, 0))
+    s = Image.new("RGBA", im.size, (0, 0, 0, 0)); s.putalpha(im.getchannel("A").point(lambda v: v * a // 255))
+    o.alpha_composite(s, (p, p + r // 2)); o = o.filter(ImageFilter.GaussianBlur(r)); o.alpha_composite(im, (p, p)); return o
+def cached(key, fn):
+    if key not in _c: _c[key] = fn()
+    return _c[key]
+
+def pill(text, size, fill, fg=(255, 255, 255)):
+    def mk():
+        f = F(size * SS); w, h = int(f.getlength(text) + size * SS * 1.3), int(size * SS * 1.75)
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((2, 2, w - 3, h - 3), radius=h // 2, fill=fill + (255,), outline=(0, 0, 0, 255), width=4 * SS)
+        ctext(d, w / 2, h / 2, text, f, fg + (255,)); return shadowed(scale(im, 1 / SS), 10)
+    return cached(("pill", text, size, fill), mk)
+
+def stamp(text, size, ang=-9):
+    def mk():
+        f = F(size * SS); w, h = int(f.getlength(text) + size * SS * .8), int(size * SS * 1.45)
+        im = Image.new("RGBA", (w + 40, h + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((20, 20, w + 20, h + 20), radius=int(size * .4), fill=(255, 255, 255, 240), outline=RED + (255,), width=int(size * SS * .12))
+        ctext(d, im.width / 2, im.height / 2, text, f, RED + (255,))
+        return shadowed(scale(im.rotate(ang, resample=Image.BICUBIC, expand=True), 1 / SS), 12)
+    return cached(("stamp", text, size, ang), mk)
+
+def check(s):
+    def mk():
+        S = s * SS; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.ellipse((0, 0, S - 1, S - 1), fill=GREEN + (255,), outline=(255, 255, 255, 255), width=S // 14)
+        d.line([(S * .27, S * .53), (S * .44, S * .69), (S * .75, S * .35)], fill=(255, 255, 255, 255), width=int(S * .12), joint="curve")
+        return scale(im, 1 / SS)
+    return cached(("chk", s), mk)
+
+def phone_btn(s, col, down):
+    """동그란 통화 버튼. down=True면 끊기(수화기가 엎어진 모양)"""
+    def mk():
+        S = s * SS; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.ellipse((2, 2, S - 3, S - 3), fill=col + (255,), outline=(255, 255, 255, 255), width=S // 18)
+        h = Image.new("RGBA", (S, S), (0, 0, 0, 0)); hd = ImageDraw.Draw(h); w = (255, 255, 255, 255)
+        hd.arc((S * .2, S * .34, S * .8, S * .94), 205, 335, fill=w, width=int(S * .12))
+        for x in (.265, .735): hd.rounded_rectangle((S * (x - .085), S * .46, S * (x + .085), S * .63), radius=int(S * .04), fill=w)
+        if not down: h = h.rotate(125, resample=Image.BICUBIC, center=(S * .5, S * .5))
+        im.alpha_composite(h); return shadowed(scale(im, 1 / SS), 12)
+    return cached(("ph", s, col, down), mk)
+
+def paw(s, col=INK):
+    def mk():
+        S = s * SS; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = col + (255,)
+        d.ellipse((S * .25, S * .45, S * .75, S * .88), fill=c)
+        for x, y in ((.14, .36), (.36, .17), (.64, .17), (.86, .36)): d.ellipse((S * (x - .11), S * (y - .13), S * (x + .11), S * (y + .13)), fill=c)
+        return scale(im, 1 / SS)
+    return cached(("paw", s, col), mk)
+
+DUR = {"callback": 3.0, "codeword": 2.9, "redflag": 2.9}
+def popup(fr, kind, t, cx, cy):
+    D = DUR[kind]
+    if t < 0 or t > D: return
+    out = 1 - ease((t - (D - .22)) / .22)
+    if kind == "callback":
+        if t < 1.15:
+            r = phone_btn(230, RED, True); k = pop(t / .35); dy = 0; ang = 0
+            if t > .7: u = t - .7; dy = 2600 * u * u; ang = -140 * u                                         # 뚝 떨어져 나감
+            b = scale(r, .4 + .6 * k)
+            if ang: b = b.rotate(ang, resample=Image.BICUBIC, expand=True)
+            put(fr, b, cx, cy + dy, (1 if t > .1 else t / .1) * (1 - ease((t - .95) / .2)))
+        if t > 1.0:
+            u = t - 1.0; k = pop(u / .4); d = ImageDraw.Draw(fr, "RGBA")
+            lay = Image.new("RGBA", (620, 620), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+            for j in range(3):                                                                              # 울리는 물결
+                q = (u * 1.1 + j / 3) % 1; r = 120 + 170 * q
+                ld.ellipse((310 - r, 310 - r, 310 + r, 310 + r), outline=GREEN + (int(230 * (1 - q)),), width=9)
+            put(fr, lay, cx, cy, out * ease(u / .3))
+            b = scale(phone_btn(230, GREEN, False), .4 + .6 * k).rotate(9 * math.sin(u * 34) * (1 if (u % .9) < .5 else 0), resample=Image.BICUBIC)
+            put(fr, b, cx, cy, out * ease(u / .1))
+            if u > .35: put(fr, scale(pill("THE NUMBER YOU KNOW", 44, GREEN), .6 + .4 * pop((u - .35) / .35)), cx, cy + 205, out * ease((u - .35) / .1))
+    elif kind == "codeword":
+        ok = ease((t - 1.35) / .15); w, h = 700, 170
+        im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        col = tuple(int(a + (b - a) * ok) for a, b in zip(INK, GREEN))
+        d.rounded_rectangle((4, 4, w * SS - 5, h * SS - 5), radius=44 * SS, fill=FACE + (255,), outline=col + (255,), width=9 * SS)
+        im = scale(im, 1 / SS)
+        for i in range(4):
+            u = t - (.35 + i * .23)
+            if u > 0: put(im, scale(paw(96, tuple(int(a + (b - a) * ok) for a, b in zip((60, 66, 74), GREEN)) if ok in (0, 1) else INK), .3 + .7 * pop(u / .25)), 130 + i * 147, h / 2)
+            elif i == sum(t > .35 + j * .23 for j in range(4)) and int(t * 5) % 2 == 0: ImageDraw.Draw(im).rectangle((126 + i * 147, 45, 132 + i * 147, 125), fill=(60, 66, 74, 255))
+        put(fr, scale(shadowed(im), .5 + .5 * pop(t / .35)), cx, cy, out * ease(t / .1))
+        if t > 1.4: put(fr, scale(check(120), .4 + .6 * pop((t - 1.4) / .3)), cx + w / 2 - 12, cy - h / 2 + 6, out)
+        if t > 1.5: put(fr, scale(pill("FAMILY CODE WORD", 44, GREEN), .6 + .4 * pop((t - 1.5) / .3)), cx, cy + 165, out)
+    else:
+        def bub():
+            w, h = 690, 190; im = Image.new("RGBA", (w * SS, (h + 60) * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+            d.polygon([(110 * SS, (h - 12) * SS), (200 * SS, (h - 12) * SS), (90 * SS, (h + 52) * SS)], fill=(52, 58, 66, 255))
+            d.rounded_rectangle((0, 0, w * SS - 1, h * SS - 1), radius=56 * SS, fill=(52, 58, 66, 255))
+            ctext(d, w * SS / 2, h * SS / 2, "Keep it secret…", F(76 * SS), (255, 255, 255, 255)); return shadowed(scale(im, 1 / SS))
+        sh = 10 * math.exp(-(t - .95) * 9) * math.sin(t * 80) if t > .95 else 0
+        put(fr, scale(cached("bub", bub), .4 + .6 * pop(t / .4)), cx + sh, cy, out * ease(t / .1))
+        if t > .8:
+            u = t - .8; drop = (1 - ease(u / .15)) * -420; S = 300; im = Image.new("RGBA", (S * SS, S * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+            d.rounded_rectangle((40 * SS, 10 * SS, 54 * SS, 296 * SS), radius=7 * SS, fill=(240, 240, 244, 255), outline=INK + (255,), width=3 * SS)
+            n = 16; top, bot = [], []
+            for i in range(n + 1):                                                                          # 펄럭이는 천
+                x = 54 + 215 * i / n; y = 11 * math.sin(i / n * 5.5 - u * 11) * (i / n)
+                top.append((x * SS, (20 + y) * SS)); bot.append((x * SS, (160 + y) * SS))
+            d.polygon(top + bot[::-1], fill=RED + (255,)); d.line(top + bot[::-1] + [top[0]], fill=INK + (255,), width=4 * SS)
+            put(fr, shadowed(scale(im, 1 / SS), 8), cx + 420, cy - 60 + drop, out)
+        if t > 1.15: put(fr, scale(pill("RED FLAG", 54, RED), .6 + .4 * pop((t - 1.15) / .3)), cx, cy + 175, out)
+
+def sfx(sr, kind):
+    rng = np.random.default_rng(len(kind)); o = np.zeros(int(sr * 3.2), np.float32)
+    def add(t0, s): i = int(t0 * sr); s = s[:len(o) - i]; o[i:i + len(s)] += s.astype(np.float32)
+    def T(d): return np.arange(int(sr * d)) / sr
+    def tone(f, d, dec, a): x = T(d); return np.sin(2 * np.pi * f * x) * np.exp(-x * dec) * a * np.minimum(1, x / .004)
+    def swish(d, a): x = T(d); n = np.convolve(rng.standard_normal(len(x)), np.ones(6) / 6, "same"); return n * np.sin(np.pi * x / d) ** 2 * a
+    def thud(a): x = T(.28); return np.sin(2 * np.pi * (140 * x - 110 * x ** 2)) * np.exp(-x * 16) * a * np.minimum(1, x / .003)
+    add(0, swish(.22, .14))
+    if kind == "callback":
+        add(.68, tone(480, .16, 14, .16)); add(.82, tone(320, .25, 10, .16)); add(.85, swish(.3, .12))
+        for r in (1.1, 2.0):
+            for j in range(6): add(r + j * .07, tone(1250 if j % 2 else 1560, .09, 22, .10))
+    elif kind == "codeword":
+        for i in range(4): add(.35 + i * .23, tone(620 + i * 110, .12, 30, .2))
+        add(1.4, tone(1180, .5, 7, .18)); add(1.5, tone(1770, .45, 8, .12))
+    else:
+        add(.1, tone(300, .3, 8, .1)); add(.93, thud(.5)); add(1.15, tone(620, .18, 11, .14)); add(1.32, tone(440, .3, 9, .14))
+    return o
+
+
+# ---- 1211-01 새 아이콘 3종 ----
+#  qrscan : QR 카드가 '톡' 뜨고 폰 스캔 틀이 다가오며 빨간 선이 훑음 → 빨간 X가 '쾅' 그어짐 + "DON'T SCAN"
+#  allow  : 권한 창(Allow / Don't Allow) → 발바닥 커서가 Allow로 다가가다 멈춤, Allow에 빨간 금지 도장 + Don't Allow 초록 반짝 + "NEVER TAP ALLOW"
+#  credit : 비밀번호 칸 ●●●● 가 지워지고 새로 ✱✱✱✱✱✱ 채워지며 자물쇠 '딸깍' → 아래 보고서 카드가 올라와 돋보기가 훑고 체크 + "CHECK YOUR CREDIT"
+DUR.update({"qrscan": 2.9, "allow": 3.0, "credit": 3.1})
+
+def qr_card(s):
+    def mk():
+        S = s * SS; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, S - 1, S - 1), radius=S // 10, fill=FACE + (255,), outline=INK + (255,), width=S // 40)
+        n = 11; m = S * .12; c = (S - 2 * m) / n; rng = np.random.default_rng(7)
+        for i in range(n):
+            for j in range(n):
+                fin = (i < 3 and j < 3) or (i < 3 and j > n - 4) or (i > n - 4 and j < 3)
+                if fin: on = True                                             # 모서리 세 곳은 꽉 찬 사각
+                elif i in (3,) and j < 4 or j in (3,) and i < 4 or i == 3 and j > n - 5 or j == n - 4 and i < 4 or i == n - 4 and j < 4 or j == 3 and i > n - 5: on = False
+                else: on = rng.random() < .48
+                if on: d.rectangle((m + j * c, m + i * c, m + (j + 1) * c - 1, m + (i + 1) * c - 1), fill=INK + (255,))
+        return shadowed(scale(im, 1 / SS), 12)
+    return cached(("qr", s), mk)
+
+def perm_box():
+    def mk():
+        w, h = 640, 330; im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, w * SS - 1, h * SS - 1), radius=40 * SS, fill=FACE + (255,), outline=INK + (255,), width=4 * SS)
+        ctext(d, w * SS / 2, 70 * SS, "Allow access?", F(52 * SS), INK + (255,))
+        d.rounded_rectangle((30 * SS, 140 * SS, (w - 30) * SS, 220 * SS), radius=26 * SS, fill=(40, 120, 240, 255))
+        ctext(d, w * SS / 2, 180 * SS, "Allow", F(48 * SS), (255, 255, 255, 255))
+        d.rounded_rectangle((30 * SS, 236 * SS, (w - 30) * SS, 310 * SS), radius=26 * SS, fill=(228, 231, 236, 255))
+        ctext(d, w * SS / 2, 273 * SS, "Don't Allow", F(46 * SS), INK + (255,))
+        return shadowed(scale(im, 1 / SS))
+    return cached("perm", mk)
+
+def no_sign(s):
+    def mk():
+        S = s * SS; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); k = S // 9
+        d.ellipse((k // 2, k // 2, S - k // 2, S - k // 2), outline=RED + (255,), width=k)
+        d.line([(S * .25, S * .25), (S * .75, S * .75)], fill=RED + (255,), width=k)
+        return shadowed(scale(im, 1 / SS), 8)
+    return cached(("no", s), mk)
+
+def lock(s, openk):
+    S = s * SS; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    lift = int(S * .12 * openk)
+    d.arc((S * .28, S * .06 - lift, S * .72, S * .56 - lift), 180, 360, fill=INK + (255,), width=int(S * .09))
+    d.line([(S * .28 + S * .045, S * .31 - lift), (S * .28 + S * .045, S * .48)], fill=INK + (255,), width=int(S * .09))
+    d.line([(S * .72 - S * .045, S * .31 - lift), (S * .72 - S * .045, S * .48 - lift)], fill=INK + (255,), width=int(S * .09))
+    d.rounded_rectangle((S * .16, S * .44, S * .84, S * .94), radius=int(S * .08), fill=GREEN + (255,) if openk == 0 else YELLOW + (255,), outline=INK + (255,), width=int(S * .04))
+    d.ellipse((S * .45, S * .6, S * .55, S * .7), fill=INK + (255,)); d.rectangle((S * .48, S * .66, S * .52, S * .8), fill=INK + (255,))
+    return scale(im, 1 / SS)
+
+def popup_1211(fr, kind, t, cx, cy):
+    D = DUR[kind]
+    if t < 0 or t > D: return
+    out = 1 - ease((t - (D - .22)) / .22)
+    if kind == "qrscan":
+        put(fr, scale(qr_card(300), .4 + .6 * pop(t / .35)), cx, cy, out * ease(t / .1))
+        if .35 < t < 1.3:                                                     # 폰 스캔 틀이 다가옴 + 빨간 선 훑기
+            u = t - .35; k = ease(u / .3); S = 420; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); L = 70; w = 10
+            for (x, y, sx, sy) in ((0, 0, 1, 1), (S, 0, -1, 1), (0, S, 1, -1), (S, S, -1, -1)):
+                x0, y0 = x - sx * w / 2 * 0 + (sx * 5), y + sy * 5
+                d.line([(x0, y0), (x0 + sx * L, y0)], fill=(255, 255, 255, 255), width=w); d.line([(x0, y0), (x0, y0 + sy * L)], fill=(255, 255, 255, 255), width=w)
+            ly = 40 + (S - 80) * (.5 - .5 * math.cos(u * 7)); d.line([(30, ly), (S - 30, ly)], fill=RED + (230,), width=6)
+            put(fr, shadowed(scale(im, 1.5 - .5 * k), 6), cx, cy, ease(u / .15) * (1 - ease((t - 1.15) / .15)))
+        if t > 1.2:                                                           # 빨간 X '쾅'
+            u = t - 1.2; S = 380; im = Image.new("RGBA", (S * SS, S * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(im); q1, q2 = ease(u / .12), ease((u - .1) / .12)
+            d.line([(40 * SS, 40 * SS), ((40 + 300 * q1) * SS, (40 + 300 * q1) * SS)], fill=RED + (255,), width=34 * SS)
+            if q2 > 0: d.line([(340 * SS, 40 * SS), ((340 - 300 * q2) * SS, (40 + 300 * q2) * SS)], fill=RED + (255,), width=34 * SS)
+            sh = 9 * math.exp(-u * 10) * math.sin(u * 70)
+            put(fr, shadowed(scale(im, 1 / SS), 8), cx + sh, cy, out)
+        if t > 1.45: put(fr, scale(pill("DON'T SCAN", 56, RED), .6 + .4 * pop((t - 1.45) / .3)), cx, cy + 230, out)
+    elif kind == "allow":
+        b = perm_box(); put(fr, scale(b, .5 + .5 * pop(t / .35)), cx, cy, out * ease(t / .1))
+        ay, ny = cy - b.height / 2 + 42 + 180 - 2, cy - b.height / 2 + 42 + 273   # 버튼 가운데(그림자 여백 42)
+        if .4 < t:                                                            # 발바닥 커서가 다가오다 멈춤 → 뒤로 빠짐
+            u = t - .4; k = ease(u / .45); back = ease((u - .75) / .25)
+            px = cx + 360 - 250 * k + 140 * back; py = ay + 150 - 140 * k + 80 * back
+            jit = 6 * math.sin(u * 60) * (1 if .45 < u < .75 else 0)
+            put(fr, shadowed(paw(110, (240, 160, 90)), 6), px + jit, py, out * ease(u / .1))
+        if t > 1.15:
+            u = t - 1.15; put(fr, scale(no_sign(150), 1.8 - .8 * ease(u / .14)), cx, ay, out * ease(u / .08))
+        if t > 1.45:
+            u = t - 1.45; g = Image.new("RGBA", (600, 90), (0, 0, 0, 0)); ImageDraw.Draw(g).rounded_rectangle((0, 0, 599, 89), radius=28, outline=GREEN + (int(255 * (.6 + .4 * math.sin(u * 12))),), width=9)
+            put(fr, g, cx, ny, out)
+        if t > 1.6: put(fr, scale(pill("NEVER TAP ALLOW", 50, RED), .6 + .4 * pop((t - 1.6) / .3)), cx, cy + b.height / 2 + 40, out)
+    elif kind == "credit":
+        w, h = 620, 150; im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((4, 4, w * SS - 5, h * SS - 5), radius=40 * SS, fill=FACE + (255,), outline=INK + (255,), width=8 * SS)
+        old = max(0, 4 - int(max(0, t - .3) / .09)); new = min(7, int(max(0, t - .75) / .07))
+        dots = old if new == 0 else new; col = (150, 156, 166) if new == 0 else INK
+        for i in range(dots): d.ellipse(((180 + i * 52) * SS, 55 * SS, (214 + i * 52) * SS, 89 * SS), fill=col + (255,))
+        im = scale(im, 1 / SS); put(im, lock(110, 0 if t > 1.3 else 1), 85, h / 2)
+        put(fr, scale(shadowed(im), .5 + .5 * pop(t / .35)), cx, cy - 95, out * ease(t / .1))
+        if t > 1.3:
+            u = t - 1.3; dw, dh = 360, 300; doc = Image.new("RGBA", (dw * SS, dh * SS), (0, 0, 0, 0)); dd = ImageDraw.Draw(doc)
+            dd.rounded_rectangle((0, 0, dw * SS - 1, dh * SS - 1), radius=26 * SS, fill=FACE + (255,), outline=INK + (255,), width=6 * SS)
+            for i in range(5): dd.rounded_rectangle((40 * SS, (50 + i * 46) * SS, ((300 if i % 2 else 240)) * SS, (66 + i * 46) * SS), radius=8 * SS, fill=(170, 176, 186, 255))
+            doc = shadowed(scale(doc, 1 / SS)); rise = (1 - ease(u / .3)) * 160
+            put(fr, doc, cx, cy + 190 + rise, out * ease(u / .15))
+            if u > .3:                                                        # 돋보기가 줄을 훑음
+                v = u - .3; mx = cx - 90 + 160 * math.sin(min(v, .9) / .9 * math.pi * 1.5); my = cy + 140 + 90 * min(1, v / .9)
+                mg = Image.new("RGBA", (190 * SS, 190 * SS), (0, 0, 0, 0)); md = ImageDraw.Draw(mg)
+                md.ellipse((10 * SS, 10 * SS, 120 * SS, 120 * SS), fill=(200, 230, 255, 90), outline=INK + (255,), width=12 * SS)
+                md.line([(108 * SS, 108 * SS), (175 * SS, 175 * SS)], fill=INK + (255,), width=22 * SS)
+                put(fr, shadowed(scale(mg, 1 / SS), 6), mx, my, out * (1 - ease((v - .95) / .15)))
+            if u > 1.1: put(fr, scale(check(120), .4 + .6 * pop((u - 1.1) / .3)), cx + 170, cy + 60, out)
+        if t > 1.55: put(fr, scale(pill("CHECK YOUR CREDIT", 46, GREEN), .6 + .4 * pop((t - 1.55) / .3)), cx, cy + 390, out)
+
+_popup_old = popup
+def popup(fr, kind, t, cx, cy):
+    if kind in ("qrscan", "allow", "credit"): return popup_1211(fr, kind, t, cx, cy)
+    return _popup_old(fr, kind, t, cx, cy)
+
+_sfx_old = sfx
+def sfx(sr, kind):
+    if kind not in ("qrscan", "allow", "credit"): return _sfx_old(sr, kind)
+    rng = np.random.default_rng(len(kind) + 3); o = np.zeros(int(sr * 3.3), np.float32)
+    def add(t0, s): i = int(t0 * sr); s = s[:len(o) - i]; o[i:i + len(s)] += s.astype(np.float32)
+    def T(d): return np.arange(int(sr * d)) / sr
+    def tone(f, d, dec, a): x = T(d); return np.sin(2 * np.pi * f * x) * np.exp(-x * dec) * a * np.minimum(1, x / .004)
+    def swish(d, a): x = T(d); n = np.convolve(rng.standard_normal(len(x)), np.ones(6) / 6, "same"); return n * np.sin(np.pi * x / d) ** 2 * a
+    def thud(a): x = T(.28); return np.sin(2 * np.pi * (140 * x - 110 * x ** 2)) * np.exp(-x * 16) * a * np.minimum(1, x / .003)
+    def buzz(d, a): x = T(d); return np.sign(np.sin(2 * np.pi * 150 * x)) * np.exp(-x * 5) * a
+    add(0, swish(.22, .14))
+    if kind == "qrscan":
+        add(.4, tone(1900, .08, 30, .12)); add(.5, tone(1900, .08, 30, .12)); add(.55, swish(.6, .06))
+        add(1.2, thud(.5)); add(1.3, thud(.4)); add(1.22, buzz(.3, .05)); add(1.45, tone(500, .25, 9, .12))
+    elif kind == "allow":
+        add(.1, tone(880, .12, 18, .12)); add(1.15, thud(.55)); add(1.17, buzz(.35, .06)); add(1.45, tone(1320, .4, 8, .14)); add(1.6, tone(990, .3, 9, .1))
+    else:
+        for i in range(4): add(.3 + i * .09, tone(500 - i * 40, .05, 40, .1))
+        for i in range(7): add(.75 + i * .07, tone(900 + i * 60, .06, 35, .11))
+        add(1.3, tone(2400, .05, 60, .2)); add(1.32, thud(.25)); add(1.35, swish(.3, .1)); add(2.4, tone(1180, .5, 7, .16)); add(2.5, tone(1770, .45, 8, .11))
+    return o
