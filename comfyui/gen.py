@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """루미·바니 컷 자동 생성기 (ComfyUI API). 사용법: 사용법_gen.txt"""
-import argparse, json, os, random, re, shutil, subprocess, sys, time, urllib.request, urllib.error, uuid
+import argparse, json, os, random, re, shutil, socket, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 WF = os.path.join(HERE, "workflows")
 URL = "http://127.0.0.1:8188"
@@ -12,6 +12,12 @@ LUMI = os.path.join(SHEETS, "1214-01_sheet_lumi_real.png")
 BANI = os.path.join(SHEETS, "1214-01_sheet_bani_real.png")
 
 TXT = json.load(open(os.path.join(HERE, "공통문장.json"), encoding="utf-8"))
+# --style 3d: 3D 애니풍 캐릭터시트를 참고 그림으로 (뉴스편 = 3D 캐릭터 + 실사 배경, 12/16 사용자 승인)
+SHEETS_3D = r"H:\LUMIVANI\영상작업\캐릭터시트"
+def use_3d():
+    global LUMI, BANI, TXT
+    LUMI = os.path.join(SHEETS_3D, "LUMIVANI_lumi_sheet.png"); BANI = os.path.join(SHEETS_3D, "LUMIVANI_bani_sheet.png")
+    TXT = json.load(open(os.path.join(HERE, "공통문장_3d.json"), encoding="utf-8"))
 
 def api(path, data=None, timeout=30):
     req = urllib.request.Request(URL + path, data=None if data is None else json.dumps(data).encode(),
@@ -19,16 +25,32 @@ def api(path, data=None, timeout=30):
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read() or b"{}")
 
-def alive():
+def port_open():
+    """포트가 열려 있으면 켜져 있는 것. 무거운 작업 중에는 응답이 몇십 초 늦을 수 있다."""
+    u = urllib.parse.urlsplit(URL)
     try:
-        api("/system_stats", timeout=5); return True
+        socket.create_connection((u.hostname, u.port), timeout=10).close(); return True
+    except socket.timeout: return True   # 거절이 아니라 시간 초과면 바쁜 것
+    except OSError: return False
+
+def alive(timeout=5):
+    try:
+        api("/system_stats", timeout=timeout); return True
     except (urllib.error.URLError, OSError):
         return False
 
+def launch():
+    subprocess.Popen(["cmd", "/c", "run_lumivani.bat"], cwd=COMFY, creationflags=subprocess.CREATE_NEW_CONSOLE)
+
 def ensure_server():
     if alive(): return
+    if port_open():
+        print("ComfyUI가 다른 작업으로 바빠 응답을 기다립니다…", flush=True)
+        for _ in range(30):
+            if alive(60): return
+        sys.exit("ComfyUI가 켜져 있지만 응답하지 않습니다. 창을 확인하세요.")
     print("ComfyUI가 꺼져 있어 run_lumivani.bat 로 켭니다…", flush=True)
-    subprocess.Popen(["cmd", "/c", "run_lumivani.bat"], cwd=COMFY, creationflags=subprocess.CREATE_NEW_CONSOLE)
+    launch()
     for _ in range(90):
         time.sleep(2)
         if alive(): return
@@ -103,24 +125,37 @@ def build_video(image, prompt, seed, mode, w, h, frames, prefix):
     return g
 
 def run(graph, limit=3600):
-    """대기열에 넣고 끝날 때까지 기다린다. (파일목록, 실행초)"""
+    """대기열에 넣고 끝날 때까지 기다린다. 제한 시간은 차례가 와서 실행된 뒤부터 센다. (파일목록, 실행초)"""
     try:
-        pid = api("/prompt", {"prompt": graph, "client_id": "lumivani-gen"})["prompt_id"]
+        pid = api("/prompt", {"prompt": graph, "client_id": "lumivani-gen"}, timeout=300)["prompt_id"]
     except urllib.error.HTTPError as e:
         raise RuntimeError("ComfyUI가 거절: " + e.read().decode("utf-8", "replace")[:1500])
-    t0 = time.time()
-    while time.time() - t0 < limit:
+    started, waiting, misses = None, False, 0
+    while True:
         time.sleep(1)
-        h = api("/history/" + pid).get(pid)
-        if not h: continue
-        st = h["status"]; ts = {m[0]: m[1].get("timestamp") for m in st["messages"]}
-        if st["status_str"] != "success":
-            raise RuntimeError(json.dumps(st["messages"][-1], ensure_ascii=False)[:1500])
-        sec = (ts["execution_success"] - ts["execution_start"]) / 1000
-        files = [os.path.join(OUTROOT, f["subfolder"], f["filename"]) for o in h["outputs"].values()
-                 for v in o.values() if isinstance(v, list) for f in v if isinstance(f, dict) and f.get("type") == "output"]
-        return files, sec
-    raise RuntimeError("시간 초과 (대기열에는 남아 있을 수 있음): " + pid)
+        try:
+            h = api("/history/" + pid, timeout=60).get(pid)
+            q = None if h else api("/queue", timeout=60)
+            misses = 0
+        except (urllib.error.URLError, OSError):
+            misses += 1
+            if misses > 30: raise RuntimeError("ComfyUI와 연결이 끊겼습니다: " + pid)
+            continue
+        if h: break
+        if any(x[1] == pid for x in q["queue_running"]):
+            started = started or time.time()
+            if time.time() - started > limit: raise RuntimeError("실행이 %d초를 넘었습니다: %s" % (limit, pid))
+        elif any(x[1] == pid for x in q["queue_pending"]):
+            if not waiting: waiting = True; print("앞 작업이 끝나기를 기다리는 중…", flush=True)
+        elif pid not in api("/history/" + pid, timeout=60):
+            raise RuntimeError("대기열에서 사라졌습니다 (취소됨): " + pid)
+    st = h["status"]; ts = {m[0]: m[1].get("timestamp") for m in st["messages"]}
+    if st["status_str"] != "success":
+        raise RuntimeError(json.dumps(st["messages"][-1], ensure_ascii=False)[:1500])
+    sec = (ts["execution_success"] - ts["execution_start"]) / 1000
+    files = [os.path.join(OUTROOT, f["subfolder"], f["filename"]) for o in h["outputs"].values()
+             for v in o.values() if isinstance(v, list) for f in v if isinstance(f, dict) and f.get("type") == "output"]
+    return files, sec
 
 def unused(outdir, base, ext):
     """이미 있는 파일은 절대 덮어쓰지 않고 다음 후보 번호를 쓴다."""
@@ -157,7 +192,9 @@ def main():
     ap.add_argument("--frames", type=int, default=81, help="영상 프레임 수 (81=약 5초)")
     ap.add_argument("--seed", type=int, help="시드 고정 (후보마다 +1)")
     ap.add_argument("--dry-run", action="store_true", help="만들지 않고 프롬프트만 보기")
+    ap.add_argument("--style", choices=["real", "3d"], default="real", help="real=실사판 시트(기본), 3d=3D 캐릭터시트")
     a = ap.parse_args()
+    if a.style == "3d": use_3d()
     jobs = read_jobs(a.jobs); mode = "quality" if a.quality else "fast"
     if a.cuts:
         keep = {c.strip() for c in a.cuts.split(",")}; jobs = [j for j in jobs if str(j["cut"]) in keep]
