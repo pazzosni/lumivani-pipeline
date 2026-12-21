@@ -96,7 +96,20 @@ def build_edit(who, scene, seed, mode, w, h, prefix):
     k = g["sampler"]["inputs"]; k["seed"] = seed
     if mode == "quality": k.update(model=["cfgnorm", 0], steps=40, cfg=4.0)
     g["save"]["inputs"]["filename_prefix"] = prefix
+    if CHARLORA: add_charlora(g, who)
     return g
+
+# --charlora: 12/17에 학습한 루미·바니 캐릭터 LoRA(Qwen-Image-Edit-2511 기반, H:\AI\lora_output)를 얹는다
+CHARLORA = 0.0
+CL = {"lumi": ("lumi_qwen_edit_2511_v1.safetensors", "lumi_cat"), "bani": ("bani_qwen_edit_2511_v1.safetensors", "bani_rabbit")}
+def add_charlora(g, who):
+    src = list(g["sampler"]["inputs"]["model"]); tags = []
+    for k in {"lumi": ["lumi"], "bani": ["bani"], "both": ["lumi", "bani"]}[who]:
+        name, tag = CL[k]; n = "charlora_" + k
+        g[n] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": src, "lora_name": name, "strength_model": CHARLORA}}
+        src = [n, 0]; tags.append(tag)
+    g["sampler"]["inputs"]["model"] = src
+    g["positive"]["inputs"]["prompt"] = " and ".join(tags) + ". " + g["positive"]["inputs"]["prompt"]
 
 def build_bg(prompt, seed, w, h, prefix):
     g = load("zimage_api.json")
@@ -113,16 +126,30 @@ def build_video(image, prompt, seed, mode, w, h, frames, prefix):
     if mode == "fast": need += [("loras", g[n]["inputs"]["lora_name"]) for n in ("lora_high", "lora_low")]
     miss = [os.path.join(*x) for x in need if not os.path.exists(os.path.join(MODELS, *x))]
     if miss: raise RuntimeError("Wan 2.2 모델 파일이 없습니다: " + ", ".join(miss))
+    end = None
+    if ">" in image: image, end = [x.strip() for x in image.split(">", 1)]   # 시작그림.png > 끝그림.png = 끝 장면 고정(첫·끝 프레임)
     g["image"]["inputs"]["image"] = upload(image)
     g["positive"]["inputs"]["text"] = prompt
     g["i2v"]["inputs"].update(width=w, height=h, length=frames)
+    if end:
+        g["image_end"] = {"class_type": "LoadImage", "inputs": {"image": upload(end)}}
+        g["i2v"]["class_type"] = "WanFirstLastFrameToVideo"; g["i2v"]["inputs"]["end_image"] = ["image_end", 0]
     g["sampler_high"]["inputs"]["noise_seed"] = seed
+    if os.environ.get("WAN_NEG"): g["negative"]["inputs"]["text"] += "，" + os.environ["WAN_NEG"]   # 품질판(cfg>1)에서만 먹힘
     if mode == "quality":
         g["shift_high"]["inputs"]["model"] = ["unet_high", 0]; g["shift_low"]["inputs"]["model"] = ["unet_low", 0]
         g["sampler_high"]["inputs"].update(steps=20, cfg=3.5, end_at_step=10)
         g["sampler_low"]["inputs"].update(steps=20, cfg=3.5, start_at_step=10, end_at_step=20)
     g["save"]["inputs"]["filename_prefix"] = prefix
+    if VLORA:   # 루미·바니 영상 LoRA (H:\AI\wan_lora 학습본, models\loras\<이름>_high_noise / _low_noise)
+        name, st = VLORA
+        for k in ("high", "low"):
+            n = "vlora_" + k; src = "shift_" + k
+            g[n] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": g[src]["inputs"]["model"], "lora_name": "%s_%s_noise.safetensors" % (name, k), "strength_model": st}}
+            g[src]["inputs"]["model"] = [n, 0]
     return g
+
+VLORA = None
 
 def run(graph, limit=3600):
     """대기열에 넣고 끝날 때까지 기다린다. 제한 시간은 차례가 와서 실행된 뒤부터 센다. (파일목록, 실행초)"""
@@ -193,7 +220,12 @@ def main():
     ap.add_argument("--seed", type=int, help="시드 고정 (후보마다 +1)")
     ap.add_argument("--dry-run", action="store_true", help="만들지 않고 프롬프트만 보기")
     ap.add_argument("--style", choices=["real", "3d"], default="real", help="real=실사판 시트(기본), 3d=3D 캐릭터시트")
+    ap.add_argument("--charlora", type=float, nargs="?", const=1.0, default=0.0, help="루미·바니 캐릭터 LoRA 얹기 (세기, 기본 1.0)")
+    ap.add_argument("--vlora", help="영상 LoRA 이름[:세기], 예: lumivani_wan_v1_s2000 또는 lumivani_wan_v1_s2000:0.8")
     a = ap.parse_args()
+    global CHARLORA, VLORA; CHARLORA = a.charlora
+    if a.vlora:
+        nm, _, st = a.vlora.partition(":"); VLORA = (nm, float(st or 1.0))
     if a.style == "3d": use_3d()
     jobs = read_jobs(a.jobs); mode = "quality" if a.quality else "fast"
     if a.cuts:
