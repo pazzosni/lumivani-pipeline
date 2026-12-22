@@ -1,10 +1,11 @@
 #!/bin/bash
-# LUMIVANI PC <-> laptop sync (code: GitHub, media: Google Drive)
+# LUMIVANI PC <-> laptop sync (code: GitHub, other files except videos: Google Drive)
 #   start of work : bash sync.sh start
 #   end of work   : bash sync.sh end "what I did"
 # Google Drive gets everything GitHub does not: all folders and loose files in LUMIVANI,
 # but only the latest KEEP episode folders of 영상작업 (Drive space is limited).
-# Never copied: root *.zip backups, kokoro models (*.onnx), __pycache__, .env (API keys).
+# Videos (mp4 mov webm mkv avi m4v) are NOT synced in either direction, to save Drive space: download them from the cafe.
+# Never copied: LOCAL folder (photos, this PC only), root *.zip backups, kokoro models (*.onnx), __pycache__, .env (API keys).
 KEEP=5
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 MODE="$1"; MSG="${2:-work $(date +%m%d)}"
@@ -38,16 +39,17 @@ copy_tree() {  # $1=src $2=dst, item names on stdin
   local src="$1" dst="$2" t
   while IFS= read -r t; do
     ( cd "$src" && find "./$t" -name __pycache__ -prune -o -type f ! -name '*.onnx' ! -name '.env*' ! -name '~$*' \
+        ! -iname '*.mp4' ! -iname '*.mov' ! -iname '*.webm' ! -iname '*.mkv' ! -iname '*.avi' ! -iname '*.m4v' \
         \( ! \( -name '*.py' -o -name '*.bat' -o -name '*.sh' \) -o -path '*/_work/*' -o -path '*/preview/*' -o -path '*/delete/*' -o -path './tools/*' \) -print0 ) \
     | ( cd "$src" && xargs -0 -r cp -up --parents -t "$dst" ) || echo "$t" >> "$FAILED"
   done
 }
 
-# everything in LUMIVANI except 영상작업 (handled above), root zip backups and README (GitHub)
+# everything in LUMIVANI except 영상작업 (handled above), LOCAL (this PC only), root zip backups and README (GitHub)
 extras() {
   ( cd "$1" && for x in * ; do
       [ -e "$x" ] || continue
-      case "$x" in 영상작업|README.md|*.zip) ;; *) echo "$x" ;; esac
+      case "$x" in 영상작업|LOCAL|README.md|*.zip) ;; *) echo "$x" ;; esac
     done )
 }
 
