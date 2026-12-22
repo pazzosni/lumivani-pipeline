@@ -1,0 +1,5 @@
+import json
+S=" Real-time speed, everyday natural human speed, snappy. Stylized 3D animated cartoon film. Keep the exact same cute cartoon faces, fur, scarf and proportions as the first frame, big round glossy eyes, mouths closed, no teeth. The scooter is parked and does not move at all, the street stays the same. Steady camera, no zoom. No text."
+p="The orange cartoon cat stares to the left. The cream rabbit's small rounded furry paw quickly pops up from behind and bops his left cheek, and in half a second his head snaps around to the front, facing the camera, startled, eyes wide. The paw stays on his squished cheek. Fast, abrupt, energetic motion."+S
+b=dict(a="v_k3s.png",b="v_k3e.png",neg="，斗鸡眼，眯眼，闭眼，长手臂",p=p,seed=40272263372620)
+json.dump([dict(b,name="t3A_q33_lora",f=33,mode="q",vh=1,vl=1),dict(b,name="t3B_q33_lowlora",f=33,mode="q",vl=1),dict(b,name="t3C_mix33",f=33,mode="mix",vl=1),dict(b,name="t3D_q25_cfg5",f=25,mode="q",vl=1,cfgh=5),dict(b,name="t3E_fast33",f=33,mode="fast",vl=1,vh=1)],open("t3.json","w",encoding="utf-8"),ensure_ascii=False)

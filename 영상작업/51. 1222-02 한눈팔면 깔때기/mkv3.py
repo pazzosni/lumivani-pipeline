@@ -1,0 +1,14 @@
+import json
+from mkv2 import S,C
+V="，摩托车经过，行人，路人，人类手指"; E0="，斗鸡眼，眯眼，闭眼"
+q=lambda n,a,b,f,p,neg="",vl=1:dict(name=n,a=a,b=b,f=f,p=p+S,neg=V+neg,mode="mix",cfgh=5,**({"vl":vl} if vl else {}))
+J=[q("yA","v_n_a.png","v_n_ae.png",25,"The orange cartoon cat on a teal scooter innocently faces the camera, then his paw quickly leaves the handlebar, grabs the round chrome side mirror and flicks it with a snap in half a second, his eyes dart sideways to the mirror. The cream rabbit is behind him. Quick sneaky motion.",E0+"，长手臂"),
+ q("yB","v_n_m.png","v_n_m.png",25,"Close-up of a round chrome scooter mirror. In the reflection the snow-white cartoon cat quickly tilts her head, does one fast blink with both big blue eyes and tilts back, her fur fluttering in the wind. The mirror and its stem do not move. Quick, lively motion.","，眯眼",0),
+ q("yC","v_n_m.png","v_n_ce.png",25,"Close-up of a round chrome scooter mirror reflecting a snow-white cat. A cream-colored furry rabbit paw suddenly darts in from the right edge and smacks the mirror rim; the round mirror swivels fast around its stem in a split second and now reflects the deadpan face of a cream rabbit with half-closed eyes, who stares motionless. The paw keeps holding the rim. Fast, abrupt motion.","，微笑"),
+ q("yD","v_n_ds.png","v_n_a.png",17,"The orange cartoon cat leaning toward the chrome mirror gets startled: in half a second he jolts upright, snaps his head to the front and sits rigid, staring straight at the camera with wide open eyes, both paws on the handlebar. Fast, abrupt jolt.",E0),
+ q("yE","v_n_es.png","v_n_ee.png",29,"The orange cartoon cat on a teal scooter fakes a stretch: both his arms quickly shoot straight up above his head in half a second, then his head turns to the left and he sneaks a look sideways. Mouth closed. The cream rabbit behind him watches him. Quick, energetic motion.",E0+"，打哈欠，长手臂"),
+ q("yF","v_n_f.png","v_n_f.png",25,"The cream cartoon rabbit glares sideways to the left while her arm rummages fast inside the brown canvas bag, the bag shakes and bulges quickly, her shoulder moves up and down rapidly. Her head and eyes stay fixed, unimpressed. Nothing comes out of the bag. Fast busy rummaging.","，睁大眼睛，微笑"),
+ q("yG","v_n_gs.png","v_n_ge.png",25,"A snow-white cartoon cat on the left and a cream cartoon rabbit on the right quickly swing their arms up and slap their furry paws together in one crisp high five in the center in a split second, then both nod with smug closed-mouth smiles. Fast, energetic motion.","，斗鸡眼，长手臂"),
+ q("yH","v_k7s.png","v_k7s.png",21,"The orange cartoon cat wearing a translucent white veterinary cone stares blankly at the camera, deadpan, then blinks once quickly with both eyes and keeps staring. The cream rabbit behind him stays still."+C,"，斗鸡眼，微笑")]
+o=[dict(j) for _ in range(3) for j in J]
+json.dump(o,open("je.json","w",encoding="utf-8"),ensure_ascii=False,indent=1); print(len(o))

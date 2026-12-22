@@ -1,10 +1,10 @@
 #!/bin/bash
-# LUMIVANI PC <-> laptop sync (code: GitHub, other files except videos: Google Drive)
+# LUMIVANI PC <-> laptop sync (code: GitHub, other files except videos and images: Google Drive)
 #   start of work : bash sync.sh start
 #   end of work   : bash sync.sh end "what I did"
 # Google Drive gets everything GitHub does not: all folders and loose files in LUMIVANI,
 # but only the latest KEEP episode folders of 영상작업 (Drive space is limited).
-# Videos (mp4 mov webm mkv avi m4v) are NOT synced in either direction, to save Drive space: download them from the cafe.
+# Videos (mp4 mov webm mkv avi m4v) and images (jpg jpeg png webp gif heic bmp tif tiff) are NOT synced in either direction, to save Drive space.
 # Never copied: LOCAL folder (photos, this PC only), root *.zip backups, kokoro models (*.onnx), __pycache__, .env (API keys).
 KEEP=5
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -40,6 +40,8 @@ copy_tree() {  # $1=src $2=dst, item names on stdin
   while IFS= read -r t; do
     ( cd "$src" && find "./$t" -name __pycache__ -prune -o -type f ! -name '*.onnx' ! -name '.env*' ! -name '~$*' \
         ! -iname '*.mp4' ! -iname '*.mov' ! -iname '*.webm' ! -iname '*.mkv' ! -iname '*.avi' ! -iname '*.m4v' \
+        ! -iname '*.jpg' ! -iname '*.jpeg' ! -iname '*.png' ! -iname '*.webp' ! -iname '*.gif' \
+        ! -iname '*.heic' ! -iname '*.bmp' ! -iname '*.tif' ! -iname '*.tiff' \
         \( ! \( -name '*.py' -o -name '*.bat' -o -name '*.sh' \) -o -path '*/_work/*' -o -path '*/preview/*' -o -path '*/delete/*' -o -path './tools/*' \) -print0 ) \
     | ( cd "$src" && xargs -0 -r cp -up --parents -t "$dst" ) || echo "$t" >> "$FAILED"
   done

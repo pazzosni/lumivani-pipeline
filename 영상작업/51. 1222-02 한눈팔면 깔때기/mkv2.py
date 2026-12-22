@@ -1,0 +1,20 @@
+# -*- coding: utf-8 -*-
+"""v2 컷별 작업표: python mkv2.py 출력.json 컷목록 후보수 '{"mode":"q","vl":1}' ['{"f":21}']"""
+import json,sys
+S=" Real-time speed, everyday natural human speed, snappy. Stylized 3D animated cartoon film. Keep the exact same cute cartoon faces, fur, scarf and proportions as the first frame, big round glossy eyes, mouths closed, no teeth. The scooter is parked and does not move at all, the street stays the same. Steady camera, no zoom. No text."
+C=" The translucent white plastic cone is rigid, plain, keeps exactly the same shape and size and always moves together with his head."
+E0="，斗鸡眼，眯眼，闭眼"
+J={"1":dict(a="v_m.png",b="v_k1e.png",f=21,neg=E0,p="Two cute 3D cartoon characters sit on a parked teal scooter. The orange cat's eyes dart to the left and in half a second his head snaps to the left, an instant double take, then he keeps staring at something off-screen, smitten. The cream rabbit behind him glances at him. His paws stay on the handlebar. Quick, abrupt motion."+S),
+"2":dict(a="v_k2.png",b="v_k2e.png",f=21,neg="，眯眼",p="Beauty close-up of a fluffy snow-white cartoon cat. In half a second she quickly turns her head to face the camera, with one fast blink of both big blue eyes on the way, then looks straight at the camera. Silky fur and pink silk scarf flutter in a brisk wind. Quick, lively motion."+S),
+"3":dict(a="v_k3s.png",b="v_k3e.png",f=25,neg=E0+"，长手臂",p="The orange cartoon cat stares to the left. The cream rabbit's small rounded furry paw quickly pops up from behind and bops his left cheek, and in half a second his head snaps around to the front, facing the camera, startled, eyes wide. The paw stays on his squished cheek. Fast, abrupt, energetic motion."+S),
+"4":dict(a="v_k4s.png",b="v_k4e.png",f=17,neg=E0,p="The orange cartoon cat looks at the camera with an innocent face, then his big amber eyes suddenly dart to the left corner in a split second, his head barely moves. Fast sneaky sideways glance."+S),
+"5":dict(a="v_k5.png",f=17,neg="，睁大眼睛，微笑，行人，摩托车经过",p="The cream cartoon rabbit stares straight into the camera with a completely blank deadpan face, eyelids halfway down. One long ear flicks quickly once, a brisk breeze ruffles her fur. Her half-closed eyelids stay exactly the same. The street behind is empty."+S),
+"6":dict(a="v_k6.png",f=25,neg="，斗鸡眼，眯眼",p="The orange cartoon cat wearing a translucent white veterinary cone stares at the camera, stunned; he quickly blinks twice with both eyes and his ears flick down. The cream rabbit behind him gives one quick satisfied nod with a smug closed-mouth smile, her arms stay folded. Quick, lively motion."+C+S),
+"7":dict(a="v_k7s.png",b="v_k7n.png",f=17,neg=E0,p="The orange cartoon cat wearing a translucent white veterinary cone quickly turns his head together with the cone to the left in half a second and looks at something off-screen to the left. The cream rabbit is behind him. Quick, abrupt head turn."+C+S),
+"8":dict(a="v_k8c.png",b="v_k8c.png",f=21,neg="，斗鸡眼，闭眼，第三只猫",p="A chubby slate-grey cartoon cat wearing a translucent white veterinary cone sits on a parked red scooter. He gives one quick firm nod: his head and the cone dip down and come right back up within half a second, solemn face. The white cat behind him sits still with her arms crossed, her tail flicks. Quick, crisp motion."+C+S),
+"9":dict(a="v_k9.png",b="v_k9.png",f=21,neg="，斗鸡眼，闭眼",p="The orange cartoon cat wearing a translucent white veterinary cone looks to the left with a solemn, dignified face. He gives one quick firm nod: his head and the cone dip down and come right back up within half a second, and he keeps looking to the left. The cream rabbit behind him stays still. Quick, crisp motion."+C+S)}
+if __name__=="__main__":
+    o=[]
+    for c in sys.argv[2].split(","):
+        for _ in range(int(sys.argv[3])): o.append({**J[c],"name":"w"+c,**json.loads(sys.argv[4]),**(json.loads(sys.argv[5]) if len(sys.argv)>5 else {})})
+    json.dump(o,open(sys.argv[1],"w",encoding="utf-8"),ensure_ascii=False,indent=1); print(len(o))
