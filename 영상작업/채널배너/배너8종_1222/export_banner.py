@@ -35,6 +35,6 @@ if __name__ == "__main__":
         tx = by(f["cx"] + half, 0)[0] + 50; b = name_text(b, tx, f.get("ty", 720), min(2030 - tx, 760), f.get("fill", "#FFFFFF"), f.get("edge", "#1F4E57"))
         for kind, base in (("글자없음", plain), ("이름있음", b)):
             for k, im in cuts(base).items():
-                q = os.path.join(DST[kind], "%s_%s.png" % (name, k)); im.save(q, optimize=True)
+                q = os.path.join(DST[kind], "%s_%s.png" % (name, k)); im.save(q)
                 if k[0] == "유" and os.path.getsize(q) > 6_000_000: os.remove(q); q = q[:-4] + ".jpg"; im.save(q, quality=95, subsampling=0)
                 print(os.path.basename(q), kind, im.size, "%.2fMB" % (os.path.getsize(q) / 1e6), flush=True)
