@@ -11,7 +11,7 @@ J = {
  "hB2": ("h1", "h2", 17, "In half a second the glass screen explodes outward, sharp shards fly at the camera, the huge black smoky shadow hand shoots out of the phone toward the camera. The orange cat steps back to the left with both paws up, his feet stay near the ground, frightened face sharp and clear, tight closed mouth."),
  "hC2": ("h3", None, 21, "Right away the big black smoky shadow hand yanks the teal scarf hard to the right, one violent tug, then another. The orange cat is jerked to the right with each tug and pulls back with both paws holding the scarf. Both paws stay on the scarf at his chest. Frightened, tight closed mouth."),
  "n1": ("n1", None, 45, "Both heads stay almost still and both faces keep looking straight at the camera the whole time. The orange cat quickly shakes the phone in his paws up and down twice as if showing it is urgent. The rabbit quickly pats the table twice with her paw, worried."),
- "n1b": ("n1", None, 37, "Both heads stay almost still and both faces keep looking straight at the camera the whole time. The rabbit quickly raises one round furry paw to her chest, worried. The orange cat hugs the phone to his chest quickly."),
+ "n1b": ("n1", None, 37, "Both heads stay almost still and upright, apart from each other, and both faces keep looking straight at the camera the whole time. The rabbit keeps patting the table with one paw again and again without stopping, quick pat pat pat pat until the end, worried, her other paw rests on the table. The orange cat keeps shaking the phone in his paws up and down quickly without stopping."),
  "n2": ("n2", None, 41, "The rabbit quickly taps the open golden padlock with her paw twice, tap tap, and looks at the camera with a serious face."),
  "n2b": ("n2", None, 45, "The head stays almost still and the face keeps looking straight at the camera the whole time. The rabbit quickly taps the table next to the phone with her round furry paw three times, tap tap tap, serious face."),
  "t1": ("t1", None, 49, "The orange cat quickly taps the hidden phone screen three times with his round furry paw, tap tap tap."),
@@ -26,7 +26,7 @@ J = {
 }
 o = []
 for n in sys.argv[1].split(","):
-    a, b, f, p = J[n]; d = dict(name=n, a=f"1223-01_{a}.png", p=p + T, neg=E + ("，微笑，笑容，开心，张嘴，长手臂，手臂变形，脸部模糊" if n[0] == "h" else "，张嘴，露齿，尖牙，獠牙，大笑，跳跃" if n[:2] == "ct" else "，手指，食指，指点，人手，伸出手指" if n[:2] == "t2" else ""), f=f, mode="mix", vl=1, cfgh=5)
+    a, b, f, p = J[n]; d = dict(name=n, a=f"1223-01_{a}.png", p=p + T, neg=E + ("，微笑，笑容，开心，张嘴，长手臂，手臂变形，脸部模糊" if n[0] == "h" else "，张嘴，露齿，尖牙，獠牙，大笑，跳跃" if n[:2] == "ct" else "，手指，食指，指点，人手，伸出手指" if n[:2] == "t2" else "，靠在一起，拥抱，交叉双臂，歪头，微笑" if n == "n1b" else ""), f=f, mode="mix", vl=1, cfgh=5)
     if b: d["b"] = f"1223-01_{b}.png"
     o.append(d)
 json.dump(o, open(sys.argv[2] if len(sys.argv) > 2 else "_build/jobs.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -30,7 +30,7 @@ fb = ig[:-1] + [e["tags"] + " #facebookreels"]
 tt = ["🚨 Hackers could break into your iPhone! Do these 3 things"] + [f"{i + 1}. {t}" for i, t in enumerate(e["short"])] + \
      [TARGET, SAVE, f"Sources: {e['src_s']}. Animated skit, made with AI.", e["tags"] + " #fyp"]
 L = [f"{e['code']} 「아이폰 긴급 보안 업데이트, 지금 할 3가지」 업로드 정보",
-     f"파일: final\\{e['code']}_final.mp4 / 썸네일: {e['code']}_thumb.jpg / 업로드일 {e['date']}",
+     f"파일: final\\{e['code']}_final_v2.mp4 / 썸네일: {e['code']}_thumb.jpg / 업로드일 {e['date']}",
      "포맷: Today's News. 3 Smart Tips. (오너 12/6 회의 결과) · 뉴스 꽁트 영상판 · 썸네일 상단 SECURITY ALERT (해킹·보안)",
      "쓰는 법: 플랫폼마다 \"▼ 여기부터 복사\" 아랫줄부터 \"▲ 여기까지 복사\" 윗줄까지 통째로 복사해 붙여넣으면 됩니다.", ""]
 L += block("유튜브 쇼츠", ["[제목]", "▼ 여기부터 복사", e["title"], "▲ 여기까지 복사", "", "[설명]", "▼ 여기부터 복사"] + yt + ["▲ 여기까지 복사", "",

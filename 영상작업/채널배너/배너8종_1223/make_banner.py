@@ -47,7 +47,7 @@ def submit(batch):
                     open(os.path.join(HERE, "기록.txt"), "a", encoding="utf-8").write(line + "\n")
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--dry", action="store_true"); ap.add_argument("--go", action="store_true")
-    ap.add_argument("--only"); ap.add_argument("-n", type=int, default=3); ap.add_argument("--lora", type=float, default=1.0); ap.add_argument("--steps", type=int, default=25); a = ap.parse_args()
+    ap.add_argument("--fast", action="store_true"); ap.add_argument("--only"); ap.add_argument("-n", type=int, default=3); ap.add_argument("--lora", type=float, default=1.0); ap.add_argument("--steps", type=int, default=25); a = ap.parse_args()
     todo = {k: v for k, v in SCENES.items() if not a.only or any(k.startswith(x) for x in a.only.split(","))}
     if not a.go:
         for k, s in todo.items(): print("[%s] %s %s\n%s\n" % (k, s["who"], s["size"], prompt(s)))
@@ -56,7 +56,8 @@ if __name__ == "__main__":
     for k, s in todo.items():
         for _ in range(a.n):
             seed = random.randrange(2**48); gen.CHARLORA = 0.0
-            g = gen.build_edit(s["who"], "x", seed, "quality", *s["size"], "lumivani/banner1223/" + k[:3])
-            g["positive"]["inputs"]["prompt"] = prompt(s); g["negative"]["inputs"]["prompt"] = NEG; g["sampler"]["inputs"]["steps"] = a.steps
+            g = gen.build_edit(s["who"], "x", seed, "fast" if a.fast else "quality", *s["size"], "lumivani/banner1223/" + k[:3])
+            g["positive"]["inputs"]["prompt"] = prompt(s); 
+            if not a.fast: g["negative"]["inputs"]["prompt"] = NEG; g["sampler"]["inputs"]["steps"] = a.steps
             gen.CHARLORA = a.lora; gen.add_charlora(g, s["who"]); batch.append((k, seed, g))
     submit(batch)

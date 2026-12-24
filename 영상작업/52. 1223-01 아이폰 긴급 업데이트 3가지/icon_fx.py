@@ -958,7 +958,7 @@ def sfx(sr, kind):
 # ───────── 1223-01 새 3종 ─────────
 #  gear273 : 톱니가 돌며 등장 → 초록 업데이트 화살표로 바뀜 → "27.3.1" 칸 + 체크
 #  autosw  : 회색 스위치 → 딸깍 초록으로 켜짐 + "AUTO UPDATES ON"
-#  hackpop : 떨리는 가짜 "HACKED!" 팝업 → 빨간 X가 쾅 → 아래로 떨어져 나감 + "CLOSE IT"
+#  hackpop : 떨리는 가짜 "HACKED!" 팝업 → 빨간 X가 쾅 → 위로 날아가 사라짐(얼굴을 안 가리게) + "CLOSE IT"
 DUR.update({"gear273": 3.6, "autosw": 2.9, "hackpop": 3.0})
 def gear(s, col=(96, 106, 120)):
     def mk():
@@ -1018,7 +1018,7 @@ def popup_1223(fr, kind, t, cx, cy):
         if t > 1.0: put(fr, scale(pill("AUTO UPDATES ON", 60, GREEN), .6 + .4 * pop((t - 1.0) / .3)), cx, cy + 205, out * ease((t - 1.0) / .1))
     else:
         fall = max(0, t - 2.0); j = 1 if t < 1.25 else 0
-        w = scale(hackwin(), .4 + .6 * pop(t / .3)); y = cy + 1700 * fall * fall; a = out * ease(t / .08) * (1 - ease((t - 2.45) / .25))
+        w = scale(hackwin(), .4 + .6 * pop(t / .3)); y = cy - 1700 * fall * fall; a = out * ease(t / .08) * (1 - ease((t - 2.45) / .25))
         lay = Image.new("RGBA", (900, 700), (0, 0, 0, 0)); put(lay, w, 450, 350)
         if t > 1.25: put(lay, scale(xmark(300), 1.8 - .8 * ease((t - 1.25) / .12)), 450, 370, ease((t - 1.25) / .05))
         if fall: lay = lay.rotate(-38 * fall, resample=Image.BICUBIC)
