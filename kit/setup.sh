@@ -37,6 +37,8 @@ fi
 [ -x "$COMFY/python_embeded/python.exe" ] && ok "ComfyUI" || no "ComfyUI portable in D:\\AI\\ComfyUI_windows_portable (only for new pictures and clips, see kit/모델목록.txt)"
 [ -d "$COMFY" ] && [ ! -e "$COMFY/run_lumivani.bat" ] && [ -e kit/run_lumivani.bat ] && cp kit/run_lumivani.bat "$COMFY/"
 
+[ -d tools/kokoro_py ] && echo '*' > tools/kokoro_py/.gitignore   # installed packages: git must never see them
+
 echo "[3/5] voice model"
 get() {   # url file sha256
   if [ -f "$2" ] && echo "$3  $2" | sha256sum -c --status; then ok "${2##*/}"; return; fi

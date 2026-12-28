@@ -12,8 +12,9 @@ def monmask():
     o = np.zeros((h, w), np.float32); k = w / 768
     for (x0, y0, x1, y1), _ in MON: cx, cy, a, b = (x0 + x1) / 2 * k, (y0 + y1) / 2 * k, (x1 - x0) / 2 * k, (y1 - y0) / 2 * k; o = np.maximum(o, np.clip((1.02 - (np.abs((X_ - cx) / a) ** 7 + np.abs((Y_ - cy) / b) ** 7)) / .1, 0, 1))
     return o
-def anchor(n, t0, t):                                                   # 앵커 클립 + 모니터 속 거실
-    a = np.asarray(clip(n, t0), np.float32); r = onscreen(clip("roll", max(0, (t * .8) % 5 - 1)), "room", lock()); k = w / 768; o = Image.new("RGB", (w, h))
+S2 = json.load(open(os.path.join(H_, "s2v.json")))
+def anchor(n, t):                                                   # 앵커 클립 + 모니터 속 거실
+    a = np.asarray(clip(n, t - S2[n]["t0"] + J["clips"][n].get("sh", -1 / 16)), np.float32); r = onscreen(clip("roll", max(0, (t * .8) % 5 - 1)), "room", lock()); k = w / 768; o = Image.new("RGB", (w, h))
     for (x0, y0, x1, y1), v in MON: bx = [round(q * k) for q in (x0, y0, x1, y1)]; o.paste(r.crop([round(q * k) for q in ((205, 985, 545, 1290) if v else (190, 930, 735, 1340))]).resize((bx[2] - bx[0], bx[3] - bx[1]), Image.BICUBIC), bx[:2])
     g = np.asarray(o, np.float32); y = g @ np.array([.3, .59, .11], np.float32); g = (g * .55 + y[..., None] * .45) * 1.9 * np.array([.88, 1., 1.16], np.float32) + 22; g *= (1 + .10 * np.sin(Y_ / 5.5 + t * 9))[..., None]
     key = nd.gaussian_filter(np.clip((a[..., 2] - a[..., 0] + 12) / 14, 0, 1), 1.2) * monmask(); key = key[..., None] * .92; g = nd.gaussian_filter(g, (1.1, 1.1, 0)); return Image.fromarray(np.clip(a * (1 - key) + g * key, 0, 255).astype(np.uint8))
@@ -41,16 +42,16 @@ def s0(t):
         u = t - K0; q = clip("clump", .06 + u * 1.15) if u < SNAP1 - .017 else clip("clump", u + .62)
         if abs(u - SNAP1) < .017: q = Image.blend(clip("clump", .06 + u * 1.15), q, .6)                    # 달라붙는 한 순간은 번지게
         return zoom(q, 1.0 + .05 * (t - K0), .5, .45)
-    return room(t, rpic(ease((t - .04) / .16)), anchor("a1", t, t), ease((t - .12) / .45), None if t > .16 else .02 + .98 * ease(t / .16))
+    return room(t, rpic(ease((t - .04) / .16)), anchor("v1", t), ease((t - .12) / .45), None if t > .16 else .02 + .98 * ease(t / .16))
 def s1(t):
     z0 = ST[1] - .35; u = ease((t - z0) / 1.0)
     if t < z0 + 1.0:                                                    # TV 속으로 부드럽게
-        f = anchor("a1", t, t); r = room(t, rpic(), f, 1.); z = math.exp(math.log(1 / TVW) * u); k = 1 - 1 / z
+        f = anchor("v1", t); r = room(t, rpic(), f, 1.); z = math.exp(math.log(1 / TVW) * u); k = 1 - 1 / z
         q = r.transform((w, h), Image.AFFINE, (1 / z, 0, PX * w * k, 0, 1 / z, PY * h * k), Image.BICUBIC); return Image.blend(q, f, ease((u - .72) / .28))
-    if t < P0: return anchor("a1", t, t)
+    if t < P0: return anchor("v1", t)
     return zoom(onscreen(pic("phone"), "phone", lock()), 1.10 + .03 * (t - P0), .50, .47)
 def s2(t):
-    if t < A2: return anchor("a3", t - P1, t)
+    if t < A2: return anchor("v2", t)
     im = zoom(clip("balls8", t - A2), 1.0 + .012 * (t - A2), .5, .55).copy(); d = ImageDraw.Draw(im)
     if t > cap(2, 1) - .02: tx(d, 360, 262, "6,979 SETS", 146, (255, 226, 70), "mm", 6)
     if t > cap(2, 2) + .02: tx(d, 360, 362, "RECALLED", 130, (250, 246, 230), "mm", 6)
@@ -68,21 +69,21 @@ def s5(t):
     if t > cap(5, 2) - .05:                                              # 붙은 자석 둘레에 자막기 동그라미
         a, b = w / z, h / z; x0, y0 = min(max(.5 * w - a / 2, 0), w - a), min(max(.53 * h - b / 2, 0), h - b); x, y = (395 / 768 * w - x0) * z, (713 / 1360 * h - y0) * z; r = 74; ImageDraw.Draw(im).ellipse([x - r, y - r, x + r, y + r], None, (225, 30, 30), 7)
     return im
-def s6(t): return zoom(anchor("a2", t - ST[6], t), 1.10, .5, .33) if t < A5 else zoom(clip("fire", t - A5), 1.0 + .015 * (t - A5), .45, .7)
+def s6(t): return zoom(anchor("v3", t), 1.10, .5, .33) if t < A5 else zoom(clip("fire", t - A5), 1.0 + .015 * (t - A5), .45, .7)
 def over(im, q): im = clean(im).copy(); im.paste(q, (0, 0), q); return im
 S7 = round(cap(7, 3) - .30, 3)
 def s7(t):
-    if t < CL: return room(t, rpic(), anchor("a3", t - TC, t), 1.)
+    if t < CL: return room(t, rpic(), anchor("v4", t), 1.)
     if t < S7: return over(zoom(clip("label", t - CL), 1.0 + .012 * (t - CL), .5, .6), head2("1", "SEARCH EVERY TOY"))
     return over(zoom(onscreen(clean(pic("search")), "search", web(t - S7 - .2)), 1.0 + .012 * (t - S7), .5, .55), head2("1", "SEARCH EVERY TOY"))
 def s8(t): return over(clip("tin", max(0, t - (cap(8, 1) + 1.25 - SHUT))), head2("2", "TAKE THEM AWAY"))
 def s9(t): return over(zoom(clip("er", t - ST[9]), 1.0 + .01 * (t - ST[9]), .5, .5), head2("3", "GO TO THE ER"))
-def s10(t): n = sum(t > cap(10, 0) + .1 + .45 * j for j in range(3)); return onscreen(clean(room(t, pic("pov"), anchor("a4", t - ST[10], t), 1., glass="pov")), "pov", todo(n) if n else todo(0))
+def s10(t): n = sum(t > cap(10, 0) + .1 + .45 * j for j in range(3)); return onscreen(clean(room(t, pic("pov"), anchor("v5", t), 1., glass="pov")), "pov", todo(n) if n else todo(0))
 def s11(t):
     base = onscreen(clip("roll", t - LAST), "room", lock())
-    if t < OFF: return room(t, base, anchor("a2", t - LAST, t), 1.)
+    if t < OFF: return room(t, base, anchor("v6", t), 1.)
     u = (t - OFF) / .16
-    if u < 1: return room(t, base, anchor("a2", t - LAST, t), 1., max(.012, 1 - ease(u)))
+    if u < 1: return room(t, base, anchor("v6", t), 1., max(.012, 1 - ease(u)))
     v = (t - OFF - .16) / .3; im = room(t, base)
     if v < 1:                                                           # 가운데 한 점으로
         r = 26 * (1 - v) + 2; o = Image.new("L", (w, h), 0); x, y = TVX * w, TVY * h; ImageDraw.Draw(o).ellipse([x - r, y - r * .6, x + r, y + r * .6], int(255 * (1 - v * .6))); im.paste((235, 242, 255), (0, 0), o.filter(ImageFilter.GaussianBlur(4)))

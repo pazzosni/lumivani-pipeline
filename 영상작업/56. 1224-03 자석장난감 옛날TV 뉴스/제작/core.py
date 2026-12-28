@@ -190,7 +190,7 @@ def main(frame, mix, ep, N=12):
         for i in range(int(sys.argv[3]), int(sys.argv[4])): p.stdin.write(frame(i).convert("RGB").tobytes())
         p.stdin.close(); sys.exit(p.wait())
     elif m in ("make", "audio"):
-        wav, vid, out = os.path.join(B, "mix.wav"), os.path.join(B, "v.mp4"), os.path.join(FIN, ep + "_final.mp4"); sf.write(wav, VO + mix(), SR, subtype="FLOAT")
+        wav, vid, out = os.path.join(B, "mix.wav"), os.path.join(B, "v.mp4"), os.path.join(FIN, ep + "_final_v2.mp4"); sf.write(wav, VO + mix(), SR, subtype="FLOAT")
         if m == "make":
             ed = [round(NF * j / N) for j in range(N + 1)]; ps = [subprocess.Popen([sys.executable, "-X", "utf8", os.path.join(H_, "run.py"), "build.py", "part", str(j), str(ed[j]), str(ed[j + 1])]) for j in range(N)]; assert not any([p.wait() for p in ps])
             open(os.path.join(B, "l.txt"), "w").write("".join(f"file 'p{j}.mp4'\n" for j in range(N))); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-i", os.path.join(B, "l.txt"), "-c", "copy", vid], check=True)
@@ -199,6 +199,6 @@ def main(frame, mix, ep, N=12):
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", vid, "-i", wav, "-c:v", "copy", "-af", f"volume={g:.2f}dB,aresample=192000,alimiter=limit=0.80:level=false:attack=3:release=60,aresample=48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k", "-t", f"{TOTAL:.3f}", "-movflags", "+faststart", out], check=True); I, P = measure(out)
             if abs(I + 15) < .15: break
             g += -15 - I
-        mob = os.path.join(FIN, ep + "_mobile.mp4"); br = int(6.4e6 * 8 / TOTAL / 1000) - 128
+        mob = os.path.join(FIN, ep + "_mobile_v2.mp4"); br = int(6.4e6 * 8 / TOTAL / 1000) - 128
         for q in (1, 2): subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", out, "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264", "-preset", "medium", "-b:v", f"{br}k", "-pass", str(q), "-passlogfile", os.path.join(B, "2p"), "-pix_fmt", "yuv420p", *(["-an", "-f", "null", "NUL"] if q == 1 else ["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", mob])], check=True)
         print(f"{out}\n길이 {TOTAL:.2f}초 / {I} LUFS / 최대 {P} dBTP / {os.path.getsize(out)/1e6:.1f}MB / 휴대폰용 {os.path.getsize(mob)/1e6:.1f}MB")

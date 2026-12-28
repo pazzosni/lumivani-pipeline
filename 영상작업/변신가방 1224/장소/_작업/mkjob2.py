@@ -1,0 +1,7 @@
+import json,sys
+CAR=[[330,712],[365,688],[480,680],[700,680],[790,708],[870,738],[900,790],[905,945],[885,985],[740,1108],[600,1172],[330,1185],[120,1140],[35,1075],[32,920],[70,850],[110,815],[185,790],[192,755],[255,750]]
+T={"백화점":"behind it the low kerb, the pale pavement, and the department store ground floor reaching the pavement: the stone corner pillar base, the full-height shop windows with warm light and the lower half of the glass entrance doors standing on the pavement",
+"호텔":"behind it the low kerb, the pale pavement, the planters and the hotel entrance reaching the ground: stone pillar base, glass lobby doors down to the floor",
+"골목":"behind it the low kerb, the pavement and the ground floor of the brick building with the restaurant door and window reaching the ground, potted plants standing on the pavement"}
+n,src,seed=sys.argv[1:4]
+json.dump([{"name":n+"_빈","src":src,"box":[0,560,928,1264],"size":[1392,1056],"mask":CAR,"seed":int(seed),"n":3,"p":"Remove the grey sports car and its dark shadow completely, leaving an empty road. Where the car was there is only plain flat empty grey asphalt with the same fine texture and the thin white lane line on the left continuing straight across the asphalt, and "+T[n]+". No vehicle on the road. No people, no letters. Same camera, same overcast light, same photo grain, everything else unchanged."}],open(f"작업2_{n}.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
