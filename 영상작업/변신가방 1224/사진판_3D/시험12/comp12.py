@@ -33,10 +33,16 @@ def exr(p):
             for l in range(n_):
                 for n,t in ch: d={1:'<f2',2:'<f4',0:'<u4'}[t]; out[n][y+l]=np.frombuffer(r,d,W,k); k+=W*int(d[2])
     return out
+RIM=None
 def ps(f,d="ps"):
     c={k.split('.',1)[-1]:v for k,v in exr(J(d,f"{f:04d}.exr")).items()}; z=np.load(J(d,f"{f:04d}.npz")); r=c["oid.X"]; oid=np.rint(np.nan_to_num(r)).astype(int); oid[(np.abs(r-oid)>.01)|(oid>len(z["M"]))|(oid<0)]=0
     loc=np.stack([c["loc."+x] if "loc."+x in c else c["loc."+y] for x,y in(("R","X"),("G","Y"),("B","Z"))],-1).astype('f4'); Z=c["Depth.Z"] if "Depth.Z" in c else c["Depth.V"]
-    return dict(loc=loc,oid=oid,z=Z,emi=c["emi.X"]>.5,**{k:z[k] for k in z.files})
+    oid[Z>1e9]=0                                          # 깊이가 없는 곳(배경)에 남은 부품 번호는 버린다
+    emi=c["emi.X"]>.5; m=oid>0; o=oid[m]; wz=np.einsum('nj,nj->n',z["M"][o-1][:,2,:3],loc[m])+z["M"][o-1][:,2,3]; o[wz<-.003]=0; oid[m]=o      # 바닥(높이 0) 아래에 묻힌 곳은 화면에 안 보이므로 뺀다
+    global RIM
+    if RIM is None: RIM=np.array([False]+[n.split(".")[0]=="rim" for n in open(J("ps","names.txt")).read().split("\n")])
+    emi&=~RIM[oid]                                        # 바퀴 림의 청록 띠도 사진으로 덮는다
+    return dict(loc=loc,oid=oid,z=Z,emi=emi,**{k:z[k] for k in z.files})
 def scr(M,VP,o,l,w,h):
     W=np.einsum('nij,nj->ni',M[o-1][:,:3],np.c_[l,np.ones(len(l),'f4')]); q=np.c_[W,np.ones(len(W))]@VP.T; return (q[:,0]/q[:,3]*.5+.5)*w-.5,(.5-q[:,1]/q[:,3]*.5)*h-.5,q[:,3]
 def uvmap(a,k,px=1.6):
@@ -95,18 +101,23 @@ def do_align():
             d=np.median([np.array(L[k]["mean"])-L[k]["rmean"] for k in ks],0)
             for k in ks: L[k]["shift"]=(np.array(L[k]["rmean"])+d-L[k]["mean"]).clip(-14,14).tolist()
     json.dump(L,open(J("keyok","고른열쇠.json"),"w",encoding="utf-8"),ensure_ascii=False,indent=1); rep+=[rep[0]*0]*((-len(rep))%14); wr(J("열쇠점검.jpg"),np.vstack([np.hstack(rep[i:i+14]) for i in range(0,len(rep),14)]))
+def neu(x,oid):                                           # 바퀴 림·살의 청록 빛을 회색으로
+    global WHL
+    if WHL is None: WHL=np.array([False]+[n.split('.')[0] in('rim','spo','nut') for n in open(J('ps','names.txt')).read().split('\n')])
+    m=WHL[oid]; x=x.copy(); x[m]=x[m].min(1,keepdims=True); return x
+WHL=None
 class Cut:
     def __init__(s,i):
         L={int(k):v for k,v in json.load(open(J("keyok","고른열쇠.json"),encoding="utf-8")).items()}; s.ks=[k for k in sorted(L) if cutof(k)==i and L[k]["use"]]; s.P,s.K,s.Q,s.D={},{},{},{}; R_,Q_=[],[]
         for k in s.ks:
-            a=ps(k); x=rd(J("keyok",f"{k:04d}.png")); o=np.clip(x[...,:3].astype('f4')+np.array(L[k]["shift"],'f4'),0,255); s.P[k],s.K[k],s.Q[k]=a,o,x[...,3].astype('f4')/255; m=(a["oid"]>0)&~a["emi"]; r=rd(J("key",f"{k:04d}.png"))[...,:3]; R_.append(r[m][::7]); Q_.append(o[m][::7])
+            a=ps(k); x=rd(J("keyok",f"{k:04d}.png")); o=np.clip(x[...,:3].astype('f4')+np.array(L[k]["shift"],'f4'),0,255); o=neu(o,a["oid"]); s.P[k],s.K[k],s.Q[k]=a,o,x[...,3].astype('f4')/255; m=(a["oid"]>0)&~a["emi"]; r=rd(J("key",f"{k:04d}.png"))[...,:3]; R_.append(r[m][::7]); Q_.append(o[m][::7])
         if not s.ks: return
         R_,Q_=np.concatenate(R_)[None],np.concatenate(Q_)[None]; s.L=lut(R_,Q_,np.ones(R_.shape[:2],bool)); n=len(s.P[s.ks[0]]["M"]); S=np.zeros((n+1,3)); C=np.zeros(n+1)
         for k in s.ks:                                    # 부품마다의 색 차이
-            r=ap(rd(J("key",f"{k:04d}.png"))[...,:3],s.L); d=(s.K[k]-r)*s.Q[k][...,None]; o=s.P[k]["oid"].ravel(); C+=np.bincount(o,s.Q[k].ravel(),n+1); S+=np.stack([np.bincount(o,d[...,c].ravel(),n+1) for c in range(3)],-1)
+            r=ap(neu(rd(J("key",f"{k:04d}.png"))[...,:3],s.P[k]["oid"]),s.L); d=(s.K[k]-r)*s.Q[k][...,None]; o=s.P[k]["oid"].ravel(); C+=np.bincount(o,s.Q[k].ravel(),n+1); S+=np.stack([np.bincount(o,d[...,c].ravel(),n+1) for c in range(3)],-1)
         s.D=(S/(C+400)[:,None]).clip(-45,45).astype('f4'); s.D[0]=0
 def comp(f,base,ct,smoke=None):
-    h,w=base.shape[:2]; k_=w/1080; a=ps(f); part=(a["oid"]>0)&~a["emi"]; B=ap(base,ct.L)+ct.D[a["oid"]]; num=np.zeros_like(B); den=np.zeros((h,w),'f4'); rem=np.ones((h,w),'f4')
+    h,w=base.shape[:2]; k_=w/1080; a=ps(f); part=(a["oid"]>0)&~a["emi"]; B=ap(neu(base,a["oid"]),ct.L)+ct.D[a["oid"]]; num=np.zeros_like(B); den=np.zeros((h,w),'f4'); rem=np.ones((h,w),'f4')
     for k in ct.ks:
         U,V=uvmap(a,ct.P[k]); W=cv2.remap(ct.K[k],U[...,0],U[...,1],cv2.INTER_CUBIC); q=cv2.remap(ct.Q[k],U[...,0],U[...,1],cv2.INTER_LINEAR); e=cv2.remap((ct.P[k]["emi"]|(ct.P[k]["oid"]==0)).astype('f4'),U[...,0],U[...,1],cv2.INTER_LINEAR); v=feather(V,5*k_)*q*(e<.02); t=1/(1+(abs(f-k)/5.)**2)**2; num+=W*(v*t)[...,None]; den+=v*t; rem*=1-v
     c=(1-rem)[...,None]; o=B*(1-c)+num/np.maximum(den,1e-6)[...,None]*c; o=np.clip(o,0,255)
