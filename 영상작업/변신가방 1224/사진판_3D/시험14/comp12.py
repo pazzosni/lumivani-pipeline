@@ -108,8 +108,8 @@ def neu(x,oid,rg=None):                                           # 바퀴 림·
     if rg is not None: g=m&rg; x[g]=np.minimum(x[g],26)       # 빛나던 고리 자리는 어두운 림 색으로
     return x
 WHL=None
-# 사진에서 쓰지 않을 부품. 410: 앞창이 생겨 버린 자리의 옛 뼈대·의자, 464~474: 하늘빛으로 물든 앞창, 474: 붉게 물든 앞쪽 몸체
-NO={410:("stb7","crs","sth","frm","rad","spl","tyr","spn"),453:("glass",),464:("glass","lampL"),474:("glass","corner","intake","nose","hood","fender","door","sill","lampL","grille","mirrorL")}
+# 사진에서 쓰지 않을 부품. 443: 주황으로 물든 문, 411: 흙이 사라진 타이어, 410: 앞창이 생겨 버린 자리의 옛 뼈대·의자, 464~474: 하늘빛으로 물든 앞창, 474: 붉게 물든 앞쪽 몸체
+NO={443:("door","fender","quarter","sill","scoop","mirrorL"),411:("tyr",),410:("stb7","crs","sth","frm","rad","spl","tyr","spn"),453:("glass",),464:("glass","lampL"),474:("glass","corner","intake","nose","hood","fender","door","sill","lampL","grille","mirrorL")}
 DROP={485}                                                # 앞바퀴 위에 어두운 얼룩과 붉은 기운이 생기는 사진
 NMS=None
 def noq(k,oid):
